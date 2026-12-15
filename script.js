@@ -1,73 +1,551 @@
-$(document).ready(function(){
-    $(window).scroll(function(){
-        // sticky navbar on scroll script
-        if(this.scrollY > 20){
-            $('.navbar').addClass("sticky");
-        }else{
-            $('.navbar').removeClass("sticky");
+/**
+ * Sangharsha Dhital - Complete Modern Portfolio Script (Zero Dependencies)
+ */
+
+document.addEventListener('DOMContentLoaded', () => {
+  // 1. Sticky Navbar & Scroll-Up Button
+  const navbar = document.getElementById('navbar');
+  const scrollUpBtn = document.getElementById('scrollUpBtn');
+
+  window.addEventListener('scroll', () => {
+    const scrollY = window.scrollY;
+    navbar?.classList.toggle('sticky', scrollY > 20);
+    scrollUpBtn?.classList.toggle('show', scrollY > 500);
+  }, { passive: true });
+
+  scrollUpBtn?.addEventListener('click', () => {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  });
+
+  // 2. Mobile Menu Toggle
+  const mobileMenuBtn = document.getElementById('mobileMenuBtn');
+  const navMenu = document.getElementById('navMenu');
+
+  function closeMobileMenu() {
+    navMenu?.classList.remove('active');
+    const icon = mobileMenuBtn?.querySelector('i');
+    if (icon) {
+      icon.classList.remove('fa-xmark');
+      icon.classList.add('fa-bars');
+    }
+  }
+
+  mobileMenuBtn?.addEventListener('click', () => {
+    const isOpen = navMenu?.classList.toggle('active');
+    const icon = mobileMenuBtn.querySelector('i');
+    if (icon) {
+      icon.classList.toggle('fa-xmark', isOpen);
+      icon.classList.toggle('fa-bars', !isOpen);
+    }
+  });
+
+  document.querySelectorAll('#navMenu a').forEach((link) => {
+    link.addEventListener('click', closeMobileMenu);
+  });
+
+  // 3. Typing Text Animation
+  function createTypewriter(selector, strings, options = {}) {
+    const el = document.querySelector(selector);
+    if (!el || !strings?.length) return;
+    const typeSpeed = options.typeSpeed || 100;
+    const backSpeed = options.backSpeed || 55;
+    const pauseTime = options.pauseTime || 1800;
+    let stringIndex = 0, charIndex = 0, isDeleting = false;
+
+    function step() {
+      const current = strings[stringIndex];
+      if (!isDeleting) {
+        el.textContent = current.substring(0, charIndex + 1);
+        charIndex++;
+        if (charIndex === current.length) {
+          isDeleting = true;
+          setTimeout(step, pauseTime);
+          return;
         }
-        
-        // scroll-up button show/hide script
-        if(this.scrollY > 500){
-            $('.scroll-up-btn').addClass("show");
-        }else{
-            $('.scroll-up-btn').removeClass("show");
+        setTimeout(step, typeSpeed);
+      } else {
+        el.textContent = current.substring(0, charIndex - 1);
+        charIndex--;
+        if (charIndex === 0) {
+          isDeleting = false;
+          stringIndex = (stringIndex + 1) % strings.length;
+          setTimeout(step, 300);
+          return;
         }
-    });
+        setTimeout(step, backSpeed);
+      }
+    }
+    step();
+  }
 
-    // slide-up script
-    $('.scroll-up-btn').click(function(){
-        $('html').animate({scrollTop: 0});
-        // removing smooth scroll on slide-up button click
-        $('html').css("scrollBehavior", "auto");
-    });
+  createTypewriter('.typing', [
+    'Software Developer',
+    'Java & Spring Boot Engineer',
+    'React & TypeScript Builder',
+    'Creative Technologist'
+  ]);
 
-    $('.navbar .menu li a').click(function(){
-        // applying again smooth scroll on menu items click
-        $('html').css("scrollBehavior", "smooth");
-    });
+  // 4. Skills Filter Tabs & Progress Bars
+  const progressLines = document.querySelectorAll('.progress-line');
+  const skillTabs = document.querySelectorAll('.skill-tab');
+  const skillItems = document.querySelectorAll('.skill-item');
 
-    // toggle menu/navbar script
-    $('.menu-btn').click(function(){
-        $('.navbar .menu').toggleClass("active");
-        $('.menu-btn i').toggleClass("active");
-    });
+  function animateProgressBar(line) {
+    const level = line.getAttribute('data-level');
+    const bar = line.querySelector('.progress-bar');
+    if (bar && level) {
+      bar.style.width = '0%';
+      requestAnimationFrame(() => {
+        setTimeout(() => { bar.style.width = `${level}%`; }, 60);
+      });
+    }
+  }
 
-    // typing text animation script
-    var typed = new Typed(".typing", {
-        strings: ["Software Developer"],
-        typeSpeed: 100,
-        backSpeed: 60,
-        loop: true
-    });
-
-    var typed = new Typed(".typing-2", {
-        strings: ["Developer","Thinker","Learner"],
-        typeSpeed: 100,
-        backSpeed: 55,
-        loop: true
-    });
-
-    // owl carousel script
-    $('.carousel').owlCarousel({
-        margin: 20,
-        loop: true,
-        autoplay: true,
-        autoplayTimeOut: 2000,
-        autoplayHoverPause: true,
-        responsive: {
-            0:{
-                items: 1,
-                nav: false
-            },
-            600:{
-                items: 2,
-                nav: false
-            },
-            1000:{
-                items: 3,
-                nav: false
-            }
+  if ('IntersectionObserver' in window) {
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          animateProgressBar(entry.target);
+          observer.unobserve(entry.target);
         }
+      });
+    }, { threshold: 0.25 });
+    progressLines.forEach((line) => observer.observe(line));
+  } else {
+    progressLines.forEach(animateProgressBar);
+  }
+
+  skillTabs.forEach((tab) => {
+    tab.addEventListener('click', () => {
+      const category = tab.getAttribute('data-category');
+      skillTabs.forEach((t) => t.classList.remove('active'));
+      tab.classList.add('active');
+      skillItems.forEach((item) => {
+        const match = category === 'all' || item.getAttribute('data-category') === category;
+        item.classList.toggle('hidden', !match);
+        if (match) {
+          const line = item.querySelector('.progress-line');
+          if (line) animateProgressBar(line);
+        }
+      });
     });
+  });
+
+  // 5. 10 Eye-Soothing Bulb Themes (Crimson Light Default)
+  const THEMES = [
+    { id: 'light-crimson', label: 'Crimson Light (Default)', isLight: true,  particles: ['#e11d48', '#f43f5e', '#fb7185'] },
+    { id: 'dark-crimson',  label: 'Crimson Dark',            isLight: false, particles: ['#e11d48', '#fb7185', '#fda4af', '#ffffff'] },
+    { id: 'dark-nord',     label: 'Nordic Mist',             isLight: false, particles: ['#60a5fa', '#7dd3fc', '#93c5fd', '#e0f2fe'] },
+    { id: 'dark-sage',     label: 'Sage Forest',             isLight: false, particles: ['#34d399', '#6ee7b7', '#a7f3d0', '#ecfdf5'] },
+    { id: 'dark-lavender', label: 'Lavender Dusk',           isLight: false, particles: ['#a78bfa', '#c4b5fd', '#ddd6fe', '#f5f3ff'] },
+    { id: 'dark-filament', label: 'Warm Filament',           isLight: false, particles: ['#f59e0b', '#fbbf24', '#fde68a', '#fffbeb'] },
+    { id: 'dark-teal',     label: 'Teal Lagoon',             isLight: false, particles: ['#2dd4bf', '#5eead4', '#99f6e4', '#f0fdfa'] },
+    { id: 'light-warm',    label: 'Warm Paper',              isLight: true,  particles: ['#d97706', '#f59e0b', '#fbbf24'] },
+    { id: 'light-mint',    label: 'Mint Breeze',             isLight: true,  particles: ['#059669', '#10b981', '#34d399'] },
+    { id: 'light-sky',     label: 'Soft Sky',                isLight: true,  particles: ['#0284c7', '#0ea5e9', '#38bdf8'] }
+  ];
+
+  const THEME_STORAGE_KEY = 'sangharsha_bulb_theme_v2';
+  const themeToggleBtn = document.getElementById('themeToggleBtn');
+  const ambientLight = document.getElementById('ambientBulbLight');
+  const themeToast = document.getElementById('themeToast');
+  let toastTimeout = null;
+
+  const savedThemeId = localStorage.getItem(THEME_STORAGE_KEY);
+  let currentThemeIndex = Math.max(0, THEMES.findIndex((t) => t.id === savedThemeId));
+
+  function showToast(message) {
+    if (!themeToast) return;
+    themeToast.textContent = message;
+    themeToast.classList.add('show');
+    clearTimeout(toastTimeout);
+    toastTimeout = setTimeout(() => themeToast.classList.remove('show'), 1600);
+  }
+
+  function applyTheme(index, showFeedback = false) {
+    currentThemeIndex = index;
+    const theme = THEMES[index];
+    document.body.setAttribute('data-theme', theme.id);
+    localStorage.setItem(THEME_STORAGE_KEY, theme.id);
+    if (themeToggleBtn) {
+      themeToggleBtn.title = `Lighting: ${theme.label} (click to switch)`;
+      themeToggleBtn.setAttribute('aria-label', `Current lighting: ${theme.label}. Click to switch.`);
+    }
+    if (showFeedback) {
+      themeToggleBtn?.classList.remove('pop');
+      void themeToggleBtn?.offsetWidth;
+      themeToggleBtn?.classList.add('pop');
+      setTimeout(() => themeToggleBtn?.classList.remove('pop'), 300);
+
+      ambientLight?.classList.remove('flash');
+      void ambientLight?.offsetWidth;
+      ambientLight?.classList.add('flash');
+      showToast(`💡 ${theme.label}`);
+    }
+  }
+
+  applyTheme(currentThemeIndex, false);
+  function cycleTheme() { applyTheme((currentThemeIndex + 1) % THEMES.length, true); }
+  themeToggleBtn?.addEventListener('click', cycleTheme);
+
+  // 6. Malshree Dhun Web Audio + Music-Reactive Bulb
+  const playMusicBtn = document.getElementById('playMusicBtn');
+  let audioCtx = null, isPlayingMusic = false, musicTimer = null;
+  const MALSHREE_NOTES = [293.66, 329.63, 392.00, 440.00, 523.25, 440.00, 392.00, 329.63];
+
+  function stopMalshree() {
+    isPlayingMusic = false;
+    clearTimeout(musicTimer);
+    themeToggleBtn?.classList.remove('music-pulse');
+    if (playMusicBtn) {
+      playMusicBtn.classList.remove('playing');
+      playMusicBtn.innerHTML = '<i class="fa-solid fa-music"></i> <span>Play Malshree Dhun</span>';
+    }
+  }
+
+  function playNote(freq, duration) {
+    if (!audioCtx) return;
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = 'triangle';
+    osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+    gain.gain.setValueAtTime(0.001, audioCtx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.08, audioCtx.currentTime + 0.06);
+    gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.start();
+    osc.stop(audioCtx.currentTime + duration);
+    themeToggleBtn?.classList.add('music-pulse');
+    setTimeout(() => themeToggleBtn?.classList.remove('music-pulse'), 180);
+  }
+
+  function toggleMalshree() {
+    if (isPlayingMusic) { stopMalshree(); return; }
+    const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+    if (!AudioContextClass) return;
+    if (!audioCtx) audioCtx = new AudioContextClass();
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+    isPlayingMusic = true;
+    if (playMusicBtn) {
+      playMusicBtn.classList.add('playing');
+      playMusicBtn.innerHTML = '<i class="fa-solid fa-stop"></i> <span>Stop Malshree Dhun</span>';
+    }
+    let stepIdx = 0;
+    function loopMelody() {
+      if (!isPlayingMusic) return;
+      playNote(MALSHREE_NOTES[stepIdx % MALSHREE_NOTES.length], 0.45);
+      stepIdx++;
+      musicTimer = setTimeout(loopMelody, 420);
+    }
+    loopMelody();
+  }
+
+  playMusicBtn?.addEventListener('click', toggleMalshree);
+
+  // 7. Contact Form (Direct Web3Forms Delivery + Automatic mailto: Fallback)
+  const WEB3FORMS_KEY = 'YOUR_WEB3FORMS_ACCESS_KEY'; // Paste your free key from https://web3forms.com/
+  const contactForm = document.getElementById('contactForm');
+  const copyEmailBtn = document.getElementById('copyEmailBtn');
+  const formStatus = document.getElementById('formStatus');
+
+  function copyEmailToClipboard() {
+    navigator.clipboard.writeText('sdhital4@mail.ccsf.edu').then(() => {
+      if (formStatus) {
+        formStatus.className = 'form-status success';
+        formStatus.textContent = '✓ Copied: sdhital4@mail.ccsf.edu';
+        setTimeout(() => { formStatus.textContent = ''; }, 3500);
+      }
+      showToast('✓ Email copied to clipboard');
+    });
+  }
+
+  contactForm?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const name = document.getElementById('senderName')?.value.trim() || '';
+    const email = document.getElementById('senderEmail')?.value.trim() || '';
+    const subject = document.getElementById('senderSubject')?.value.trim() || 'Portfolio Contact';
+    const message = document.getElementById('senderMessage')?.value.trim() || '';
+    const submitBtn = document.getElementById('submitBtn');
+
+    if (!WEB3FORMS_KEY || WEB3FORMS_KEY === 'YOUR_WEB3FORMS_ACCESS_KEY') {
+      const bodyContent = `Name: ${name}\nEmail: ${email}\n\nMessage:\n${message}`;
+      window.location.href = `mailto:sdhital4@mail.ccsf.edu?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(bodyContent)}`;
+      if (formStatus) {
+        formStatus.className = 'form-status success';
+        formStatus.textContent = 'Opening your email client...';
+      }
+      return;
+    }
+
+    if (submitBtn) submitBtn.disabled = true;
+    if (formStatus) { formStatus.className = 'form-status'; formStatus.textContent = 'Sending message...'; }
+
+    try {
+      const res = await fetch('https://api.web3forms.com/submit', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+        body: JSON.stringify({
+          access_key: WEB3FORMS_KEY,
+          from_name: 'Sangharsha Portfolio',
+          botcheck: false,
+          name,
+          email,
+          subject,
+          message
+        })
+      });
+      const data = await res.json();
+      if (data.success) {
+        contactForm.reset();
+        if (formStatus) { formStatus.className = 'form-status success'; formStatus.textContent = '✓ Message sent! Thanks for reaching out.'; }
+        showToast('✓ Message sent');
+      } else {
+        throw new Error('Submission failed');
+      }
+    } catch {
+      if (formStatus) { formStatus.className = 'form-status error'; formStatus.textContent = 'Could not send right now—use Copy Email instead.'; }
+    } finally {
+      if (submitBtn) submitBtn.disabled = false;
+    }
+  });
+
+  copyEmailBtn?.addEventListener('click', copyEmailToClipboard);
+
+  // 8. Bulb-Synced Cursor Glow & Micro-Particle Trail
+  const glowEl = document.getElementById('cursorGlow');
+  const trailCanvas = document.getElementById('cursorTrail');
+  const isDesktopPointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  if (glowEl && trailCanvas && isDesktopPointer && !reducedMotion) {
+    const ctx = trailCanvas.getContext('2d');
+    const MAX_PARTICLES = 24;
+    let width = (trailCanvas.width = window.innerWidth);
+    let height = (trailCanvas.height = window.innerHeight);
+    let targetX = -500, targetY = -500, currentX = -500, currentY = -500;
+    let lastSpawnX = null, lastSpawnY = null, isReadingText = false, particles = [], rafId = null;
+
+    window.addEventListener('resize', () => {
+      width = trailCanvas.width = window.innerWidth;
+      height = trailCanvas.height = window.innerHeight;
+    });
+
+    function spawnSubtleParticle(x, y) {
+      const activeTheme = THEMES[currentThemeIndex];
+      const color = activeTheme.particles[Math.floor(Math.random() * activeTheme.particles.length)];
+      particles.push({
+        x: x + (Math.random() - 0.5) * 6,
+        y: y + (Math.random() - 0.5) * 6,
+        vx: (Math.random() - 0.5) * 0.35,
+        vy: (Math.random() - 0.5) * 0.35 - 0.12,
+        radius: Math.random() * 1.8 + 1.4,
+        color,
+        alpha: activeTheme.isLight ? 0.55 : 0.72,
+        decay: 0.028 + Math.random() * 0.014
+      });
+      if (particles.length > MAX_PARTICLES) particles.shift();
+    }
+
+    function animate() {
+      currentX += (targetX - currentX) * 0.14;
+      currentY += (targetY - currentY) * 0.14;
+      glowEl.style.setProperty('--mx', `${currentX}px`);
+      glowEl.style.setProperty('--my', `${currentY}px`);
+
+      ctx.clearRect(0, 0, width, height);
+      const isLight = THEMES[currentThemeIndex].isLight;
+
+      for (let i = particles.length - 1; i >= 0; i--) {
+        const p = particles[i];
+        p.x += p.vx; p.y += p.vy; p.alpha -= p.decay; p.radius *= 0.985;
+        if (p.alpha <= 0.01 || p.radius <= 0.3) { particles.splice(i, 1); continue; }
+        ctx.save();
+        ctx.globalAlpha = p.alpha;
+        ctx.shadowBlur = isLight ? 6 : 10;
+        ctx.shadowColor = p.color;
+        ctx.fillStyle = p.color;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      if (Math.abs(targetX - currentX) > 0.5 || Math.abs(targetY - currentY) > 0.5 || particles.length > 0) {
+        rafId = requestAnimationFrame(animate);
+      } else {
+        rafId = null;
+      }
+    }
+
+    window.addEventListener('mousemove', (e) => {
+      targetX = e.clientX; targetY = e.clientY;
+      glowEl.style.opacity = '1';
+      isReadingText = Boolean(e.target.closest('p, input, textarea'));
+      glowEl.classList.toggle('is-reading', isReadingText);
+      if (!isReadingText && (lastSpawnX === null || Math.hypot(targetX - lastSpawnX, targetY - lastSpawnY) > 16)) {
+        spawnSubtleParticle(currentX === -500 ? targetX : currentX, currentY === -500 ? targetY : currentY);
+        lastSpawnX = targetX; lastSpawnY = targetY;
+      }
+      if (!rafId) rafId = requestAnimationFrame(animate);
+    }, { passive: true });
+
+    document.addEventListener('mouseleave', () => {
+      glowEl.style.opacity = '0'; lastSpawnX = null; lastSpawnY = null;
+    });
+  }
+
+  // 9. Card-Edge Light Reflection
+  if (isDesktopPointer && !reducedMotion) {
+    document.querySelectorAll('.glow-card').forEach((card) => {
+      card.addEventListener('mousemove', (e) => {
+        const rect = card.getBoundingClientRect();
+        card.style.setProperty('--card-mx', `${e.clientX - rect.left}px`);
+        card.style.setProperty('--card-my', `${e.clientY - rect.top}px`);
+      }, { passive: true });
+    });
+  }
+
+  // 10. Developer Command Palette (Ctrl+K / Cmd+K)
+  const cmdModal = document.getElementById('cmdModal');
+  const cmdInput = document.getElementById('cmdInput');
+  const cmdList = document.getElementById('cmdList');
+  const cmdPaletteBtn = document.getElementById('cmdPaletteBtn');
+  const cmdCloseBtn = document.getElementById('cmdCloseBtn');
+
+  const COMMANDS = [
+    { icon: 'fa-lightbulb', label: 'Switch Bulb Lighting Color', tag: 'Theme', action: cycleTheme },
+    { icon: 'fa-file-pdf', label: 'Open Resume (PDF)', tag: 'Resume', action: () => window.open('resume/Sangharsha_Dhital_Resume.pdf', '_blank', 'noreferrer') },
+    { icon: 'fa-music', label: 'Play / Stop Malshree Dhun', tag: 'Audio', action: toggleMalshree },
+    { icon: 'fa-copy', label: 'Copy Email (sdhital4@mail.ccsf.edu)', tag: 'Contact', action: copyEmailToClipboard },
+    { icon: 'fa-user', label: 'Jump to About Me', tag: 'Section', action: () => location.hash = '#about' },
+    { icon: 'fa-laptop-code', label: 'Jump to Featured Projects', tag: 'Section', action: () => location.hash = '#services' },
+    { icon: 'fa-code', label: 'Jump to Skills & Proficiencies', tag: 'Section', action: () => location.hash = '#skills' },
+    { icon: 'fa-palette', label: 'Jump to Creative Pursuits', tag: 'Section', action: () => location.hash = '#hobby' },
+    { icon: 'fa-envelope', label: 'Jump to Contact Form', tag: 'Section', action: () => location.hash = '#contact' },
+    { icon: 'fa-brands fa-github', label: 'Open GitHub Profile', tag: 'Link', action: () => window.open('https://github.com/SangharshaDhital', '_blank', 'noreferrer') },
+    { icon: 'fa-brands fa-linkedin-in', label: 'Open LinkedIn Profile', tag: 'Link', action: () => window.open('https://www.linkedin.com/in/-dhital', '_blank', 'noreferrer') }
+  ];
+
+  let filteredCommands = [...COMMANDS], selectedIdx = 0;
+
+  function renderCommands() {
+    if (!cmdList) return;
+    cmdList.innerHTML = '';
+    filteredCommands.forEach((cmd, idx) => {
+      const li = document.createElement('li');
+      li.className = `cmd-item${idx === selectedIdx ? ' selected' : ''}`;
+      const iconClass = cmd.icon.startsWith('fa-brands') ? cmd.icon : `fa-solid ${cmd.icon}`;
+      li.innerHTML = `<span class="cmd-item-left"><i class="${iconClass}"></i> ${cmd.label}</span><span class="cmd-item-tag">${cmd.tag}</span>`;
+      li.addEventListener('click', () => { cmd.action(); closeCmdPalette(); });
+      cmdList.appendChild(li);
+    });
+  }
+
+  function openCmdPalette() {
+    if (!cmdModal) return;
+    cmdModal.classList.add('open');
+    cmdModal.setAttribute('aria-hidden', 'false');
+    if (cmdInput) {
+      cmdInput.value = '';
+      filteredCommands = [...COMMANDS];
+      selectedIdx = 0;
+      renderCommands();
+      setTimeout(() => cmdInput.focus(), 50);
+    }
+  }
+
+  function closeCmdPalette() {
+    cmdModal?.classList.remove('open');
+    cmdModal?.setAttribute('aria-hidden', 'true');
+  }
+
+  cmdPaletteBtn?.addEventListener('click', openCmdPalette);
+  cmdCloseBtn?.addEventListener('click', closeCmdPalette);
+  cmdModal?.addEventListener('click', (e) => { if (e.target === cmdModal) closeCmdPalette(); });
+  cmdInput?.addEventListener('input', (e) => {
+    const q = e.target.value.toLowerCase().trim();
+    filteredCommands = COMMANDS.filter((c) => c.label.toLowerCase().includes(q) || c.tag.toLowerCase().includes(q));
+    selectedIdx = 0;
+    renderCommands();
+  });
+
+  window.addEventListener('keydown', (e) => {
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+      e.preventDefault();
+      cmdModal?.classList.contains('open') ? closeCmdPalette() : openCmdPalette();
+    } else if (cmdModal?.classList.contains('open')) {
+      if (e.key === 'Escape') closeCmdPalette();
+      else if (e.key === 'ArrowDown') { e.preventDefault(); selectedIdx = (selectedIdx + 1) % Math.max(1, filteredCommands.length); renderCommands(); }
+      else if (e.key === 'ArrowUp') { e.preventDefault(); selectedIdx = (selectedIdx - 1 + filteredCommands.length) % Math.max(1, filteredCommands.length); renderCommands(); }
+      else if (e.key === 'Enter' && filteredCommands[selectedIdx]) { e.preventDefault(); filteredCommands[selectedIdx].action(); closeCmdPalette(); }
+    }
+  });
+
+  // 11. Scroll Progress Hairline & Staggered Scroll-Reveal
+  const scrollProgress = document.getElementById('scrollProgress');
+  window.addEventListener('scroll', () => {
+    if (!scrollProgress) return;
+    const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+    scrollProgress.style.width = `${docHeight > 0 ? (window.scrollY / docHeight) * 100 : 0}%`;
+  }, { passive: true });
+
+  const revealTargets = document.querySelectorAll('.about-content, .services .card, .skill-item, .hobby-card, .contact-content');
+  if ('IntersectionObserver' in window && !reducedMotion) {
+    const revealObserver = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('in-view');
+          revealObserver.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.12 });
+    revealTargets.forEach((el, idx) => {
+      el.classList.add('reveal');
+      el.style.transitionDelay = `${(idx % 4) * 70}ms`;
+      revealObserver.observe(el);
+    });
+  }
+
+  // 12. Active Navbar Scroll-Spy & Live GitHub Repos Feed
+  const sections = document.querySelectorAll('section[id]');
+  const navLinks = document.querySelectorAll('#navMenu a');
+  if ('IntersectionObserver' in window && sections.length && navLinks.length) {
+    const spyObserver = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          const id = entry.target.getAttribute('id');
+          navLinks.forEach((link) => link.classList.toggle('active', link.getAttribute('href') === `#${id}`));
+        }
+      });
+    }, { rootMargin: '-35% 0px -55% 0px' });
+    sections.forEach((sec) => spyObserver.observe(sec));
+  }
+
+  const githubFeed = document.getElementById('githubFeed');
+  const githubReposGrid = document.getElementById('githubReposGrid');
+  if (githubFeed && githubReposGrid) {
+    fetch('https://api.github.com/users/SangharshaDhital/repos?sort=updated&per_page=6')
+      .then((res) => (res.ok ? res.json() : Promise.reject()))
+      .then((repos) => {
+        const recent = repos.filter((r) => !r.fork).slice(0, 3);
+        if (!recent.length) return;
+        githubReposGrid.innerHTML = recent.map((repo) => `
+          <a href="${repo.html_url}" target="_blank" rel="noreferrer" class="repo-card">
+            <div class="repo-name">${repo.name}</div>
+            <p class="repo-desc">${repo.description || 'Software engineering project repository.'}</p>
+            <div class="repo-meta">
+              ${repo.language ? `<span><i class="fa-solid fa-code"></i> ${repo.language}</span>` : ''}
+              <span><i class="fa-regular fa-star"></i> ${repo.stargazers_count}</span>
+            </div>
+          </a>
+        `).join('');
+        githubFeed.classList.add('loaded');
+      })
+      .catch(() => {});
+  }
+
+  // 13. Footer Copyright Year
+  const yearEl = document.getElementById('currentYear');
+  if (yearEl) yearEl.textContent = new Date().getFullYear();
 });
