@@ -188,60 +188,252 @@ document.addEventListener('DOMContentLoaded', () => {
   function cycleTheme() { applyTheme((currentThemeIndex + 1) % THEMES.length, true); }
   themeToggleBtn?.addEventListener('click', cycleTheme);
 
-  // 6. Malshree Dhun Web Audio + Music-Reactive Bulb
+ 
+/* ==========================================================================
+   Malshree Dhun & Mangal Dhun Web Audio Player + Music-Reactive Bulb
+   ========================================================================== */
+(() => {
   const playMusicBtn = document.getElementById('playMusicBtn');
-  let audioCtx = null, isPlayingMusic = false, musicTimer = null;
-  const MALSHREE_NOTES = [293.66, 329.63, 392.00, 440.00, 523.25, 440.00, 392.00, 329.63];
+  const playMangalBtn = document.getElementById('playMangalBtn');
+  const bulbBtn = document.getElementById('themeToggleBtn');
+  const ambientBulb = document.getElementById('ambientBulbLight');
 
-  function stopMalshree() {
-    isPlayingMusic = false;
-    clearTimeout(musicTimer);
-    themeToggleBtn?.classList.remove('music-pulse');
+  let audioCtx = null;
+  let masterGain = null;
+  let activeTrack = null;
+  let stopTimer = null;
+  let bulbTimers = [];
+  let activeNodes = [];
+
+  const NOTE_FREQ = {
+    'A3': 220.00,  'B3': 246.94,
+    'C#4': 277.18, 'D4': 293.66, 'E4': 329.63, 'F4': 349.23, 'F#4': 369.99,
+    'G4': 392.00,  'A4': 440.00, 'Bb4': 466.16, 'B4': 493.88,
+    'C5': 523.25,  'C#5': 554.37, 'D5': 587.33, 'E5': 659.25, 'F5': 698.46
+  };
+
+  // Malshree Dhun (D Major, 7/4 Time, 120 BPM)
+  const MALSHREE_M = {
+    1:  [['A4',1],['A4',1],['D5',1],['D5',1],['C5',1],['B4',1],['A4',1]],
+    2:  [['G4',1],['A4',0.5],['Bb4',0.5],['A4',1],['G4',1],['F4',1],['E4',1],['D4',1]],
+    3:  [['C#4',1],['C#4',1],['C#4',1],['D4',1],['D4',1],['E4',1],['G4',1]],
+    4:  [['E4',0.5],['G4',0.5],['A4',0.5],['Bb4',0.5],['A4',1],['G4',1],['F4',1],['E4',1],['D4',1]],
+    5:  [['C#4',1],['C#4',1],['C#4',1],['D4',1],['D4',1],['E4',1],['G4',1]],
+    6:  [['F4',2],['E4',1],['D4',4]],
+    7:  [['D5',1],['D5',1],['D5',1],['F5',1],['F5',1],['E5',1],['D5',1]],
+    8:  [['D5',1],['E5',1],['D5',1],['C#5',1],['C#5',1],['D5',2]],
+    9:  [['A4',1],['B4',1],['A4',1],['B4',1],['D5',1],['D5',1],['E5',1]],
+    10: [['D5',1],['C5',2],['B4',2],['A4',2]],
+    11: [['A4',1],['A4',1],['A4',1],['A4',1],['B4',1],['G4',1],['A4',1]],
+    12: [['B4',1],['B4',1],['C#5',1],['D5',1],['D5',1],['E5',2]],
+    13: [['D5',0.5],['E5',0.5],['F5',0.5],['E5',0.5],['D5',1],['D5',1],['C5',1],['B4',1],['A4',1]],
+    14: [['G4',1],['A4',0.5],['Bb4',0.5],['A4',1],['G4',1],['F4',1],['E4',1],['D4',1]],
+    15: [['C#4',1],['C#4',1],['C#4',1],['D4',1],['D4',1],['E4',1],['G4',1]],
+    16: [['E4',0.5],['G4',0.5],['A4',0.5],['Bb4',0.5],['A4',1],['G4',1],['F4',1],['E4',1],['D4',1]],
+    17: [['C#4',1],['C#4',1],['C#4',1],['D4',1],['D4',1],['E4',1],['G4',1]],
+    18: [['F4',2],['E4',1],['D4',4]]
+  };
+
+  const MALSHREE_ORDER = [
+    1,2,1,2, 3,4, 5,6,5,6, 7,8,7,8,
+    9,10,9,10, 11,12,11,12, 13,14,13,14, 15,16, 17,18,17,18
+  ];
+
+  // Mangal Dhun (D Major, 3/4 Time, 120 BPM)
+  const MANGAL_M = {
+    1:  [[null,2],['C#4',0.5],['D4',0.5]],
+    2:  [['E4',2],['F#4',1]],
+    3:  [['G4',1],['A4',1],['B4',0.5],['A4',0.5]],
+    4:  [['G4',2],['F#4',1]],
+    5:  [['E4',1],['F#4',0.5],['G4',0.5],['F#4',0.5],['E4',0.5]],
+    6:  [['D4',2],['C#4',1]],
+    7:  [['B3',2],['C#4',1]],
+    8:  [['D4',1],['E4',1],['D4',0.5],['C#4',0.5]],
+    9:  [['D4',2],['C#4',0.5],['D4',0.5]],
+    10: [['D4',3]],
+    11: [['A3',1],['D4',1],['D4',1]],
+    12: [['F#4',1],['D4',1],['F#4',0.5],['G4',0.5]],
+    13: [['A4',2],['B4',1]],
+    14: [['C#5',1],['D5',2]],
+    15: [['C#5',2],['B4',1]],
+    16: [['A4',2],['G4',1]],
+    17: [['F#4',2],['E4',1]],
+    18: [['D4',3]],
+    19: [['D4',2],['C#4',0.5],['D4',0.5]],
+    29: [['A4',2],['A4',1]],
+    30: [['B4',2],['B4',1]],
+    31: [['D5',2],['D5',1]],
+    32: [['D5',3]],
+    33: [['D5',1],['C#5',1],['E5',1]],
+    34: [['D5',2],['D5',1]],
+    35: [['C#5',2],['B4',1]],
+    36: [['B4',1],['C#5',0.5],['D5',0.5],['C#5',0.5],['B4',0.5]],
+    37: [['A4',2],['A4',1]],
+    54: [['D4',2],['C#4',1]],
+    55: [['B3',2],['C#4',1]],
+    56: [['D4',1],['E4',1],['D4',0.5],['C#4',0.5]],
+    57: [['D4',3]],
+    62: [['D4',1],['F#4',1],['A4',1]],
+    63: [['D5',6]]
+  };
+
+  const MANGAL_ORDER = [
+    1, 2,3,4,5,6,7,8,9, 2,3,4,5,6,7,8,10,
+    11,12,13,14,15,16,17,18, 11,12,13,14,15,16,17,19,
+    2,3,4,5,6,7,8,9, 2,3,4,5,6,7,8,10,
+    29,30,31,32,33,34,35,36,37, 12,13,14,15,16,17,19,
+    2,3,4,5,6,7,8,9, 2,3,4,5,6,7,8,10,
+    54,55,56,57, 54,55,56,57, 54,55,56,62,63
+  ];
+
+  function pulseBulb(isDownbeat = false) {
+    bulbBtn?.classList.add('music-pulse');
+    setTimeout(() => bulbBtn?.classList.remove('music-pulse'), 180);
+    if (isDownbeat && ambientBulb) {
+      ambientBulb.classList.remove('flash');
+      void ambientBulb.offsetWidth;
+      ambientBulb.classList.add('flash');
+    }
+  }
+
+  function scheduleNote(freq, startTime, duration) {
+    if (!freq || !masterGain) return;
+    const osc1 = audioCtx.createOscillator();
+    const osc2 = audioCtx.createOscillator();
+    const filter = audioCtx.createBiquadFilter();
+    const gain = audioCtx.createGain();
+
+    osc1.type = 'triangle';
+    osc2.type = 'sawtooth';
+    osc1.frequency.setValueAtTime(freq, startTime);
+    osc2.frequency.setValueAtTime(freq * 1.002, startTime);
+
+    filter.type = 'lowpass';
+    filter.frequency.setValueAtTime(2400, startTime);
+    filter.frequency.exponentialRampToValueAtTime(650, startTime + duration);
+
+    gain.gain.setValueAtTime(0.0001, startTime);
+    gain.gain.linearRampToValueAtTime(0.16, startTime + 0.02);
+    gain.gain.exponentialRampToValueAtTime(0.001, startTime + duration * 0.95);
+
+    osc1.connect(filter);
+    osc2.connect(filter);
+    filter.connect(gain);
+    gain.connect(masterGain);
+
+    osc1.start(startTime);
+    osc2.start(startTime);
+    osc1.stop(startTime + duration);
+    osc2.stop(startTime + duration);
+    activeNodes.push(osc1, osc2);
+  }
+
+  function scheduleMadal(startTime, accent = false) {
+    if (!masterGain) return;
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(accent ? 145 : 110, startTime);
+    osc.frequency.exponentialRampToValueAtTime(52, startTime + 0.12);
+    gain.gain.setValueAtTime(accent ? 0.13 : 0.06, startTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, startTime + 0.14);
+    osc.connect(gain);
+    gain.connect(masterGain);
+    osc.start(startTime);
+    osc.stop(startTime + 0.15);
+    activeNodes.push(osc);
+  }
+
+  function resetButtons() {
+    if (playMangalBtn) {
+      playMangalBtn.classList.remove('playing');
+      playMangalBtn.innerHTML = '<i class="fa-solid fa-music"></i> <span>Play Mangal Dhun</span>';
+    }
     if (playMusicBtn) {
       playMusicBtn.classList.remove('playing');
       playMusicBtn.innerHTML = '<i class="fa-solid fa-music"></i> <span>Play Malshree Dhun</span>';
     }
   }
 
-  function playNote(freq, duration) {
-    if (!audioCtx) return;
-    const osc = audioCtx.createOscillator();
-    const gain = audioCtx.createGain();
-    osc.type = 'triangle';
-    osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
-    gain.gain.setValueAtTime(0.001, audioCtx.currentTime);
-    gain.gain.exponentialRampToValueAtTime(0.08, audioCtx.currentTime + 0.06);
-    gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
-    osc.connect(gain);
-    gain.connect(audioCtx.destination);
-    osc.start();
-    osc.stop(audioCtx.currentTime + duration);
-    themeToggleBtn?.classList.add('music-pulse');
-    setTimeout(() => themeToggleBtn?.classList.remove('music-pulse'), 180);
+  function stopDhun() {
+    activeTrack = null;
+    clearTimeout(stopTimer);
+    bulbTimers.forEach(clearTimeout);
+    bulbTimers = [];
+    activeNodes.forEach((osc) => { try { osc.stop(); } catch (_) {} });
+    activeNodes = [];
+    if (masterGain) {
+      try { masterGain.disconnect(); } catch (_) {}
+      masterGain = null;
+    }
+    bulbBtn?.classList.remove('music-pulse');
+    resetButtons();
   }
 
-  function toggleMalshree() {
-    if (isPlayingMusic) { stopMalshree(); return; }
+  async function playDhun(trackName) {
+    const wasSame = activeTrack === trackName;
+    stopDhun();
+    if (wasSame) return;
+
     const AudioContextClass = window.AudioContext || window.webkitAudioContext;
     if (!AudioContextClass) return;
     if (!audioCtx) audioCtx = new AudioContextClass();
-    if (audioCtx.state === 'suspended') audioCtx.resume();
-    isPlayingMusic = true;
-    if (playMusicBtn) {
-      playMusicBtn.classList.add('playing');
-      playMusicBtn.innerHTML = '<i class="fa-solid fa-stop"></i> <span>Stop Malshree Dhun</span>';
+    if (audioCtx.state === 'suspended') await audioCtx.resume();
+
+    masterGain = audioCtx.createGain();
+    masterGain.gain.value = 1;
+    masterGain.connect(audioCtx.destination);
+
+    activeTrack = trackName;
+    const isMalshree = trackName === 'malshree';
+    const btn = isMalshree ? playMusicBtn : playMangalBtn;
+    const stopLabel = isMalshree ? 'Stop Malshree Dhun' : 'Stop Mangal Dhun';
+    if (btn) {
+      btn.classList.add('playing');
+      btn.innerHTML = `<i class="fa-solid fa-stop"></i> <span>${stopLabel}</span>`;
     }
-    let stepIdx = 0;
-    function loopMelody() {
-      if (!isPlayingMusic) return;
-      playNote(MALSHREE_NOTES[stepIdx % MALSHREE_NOTES.length], 0.45);
-      stepIdx++;
-      musicTimer = setTimeout(loopMelody, 420);
-    }
-    loopMelody();
+
+    const beatSec = 60 / 120; // 120 BPM
+    let t = audioCtx.currentTime + 0.1;
+
+    // Soft D + A Tanpura drone
+    [146.83, 220.0].forEach((freq) => {
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = 'sine';
+      osc.frequency.value = freq;
+      gain.gain.value = 0.032;
+      osc.connect(gain);
+      gain.connect(masterGain);
+      osc.start(t);
+      activeNodes.push(osc);
+    });
+
+    const measures = isMalshree ? MALSHREE_M : MANGAL_M;
+    const order = isMalshree ? MALSHREE_ORDER : MANGAL_ORDER;
+    const rhythmBeats = isMalshree ? [0, 3, 5] : [0, 2];
+
+    order.forEach((barNum) => {
+      const barStart = t;
+      rhythmBeats.forEach((b, idx) => scheduleMadal(barStart + b * beatSec, idx === 0));
+
+      measures[barNum].forEach(([note, beats], noteIdx) => {
+        const dur = beats * beatSec;
+        const delayMs = (t - audioCtx.currentTime) * 1000;
+        scheduleNote(note ? NOTE_FREQ[note] : null, t, dur);
+        if (note) {
+          bulbTimers.push(setTimeout(() => pulseBulb(noteIdx === 0), Math.max(0, delayMs)));
+        }
+        t += dur;
+      });
+    });
+
+    stopTimer = setTimeout(stopDhun, (t - audioCtx.currentTime) * 1000);
   }
 
-  playMusicBtn?.addEventListener('click', toggleMalshree);
+  playMangalBtn?.addEventListener('click', () => playDhun('mangal'));
+  playMusicBtn?.addEventListener('click', () => playDhun('malshree'));
+})();
 
   // 7. Contact Form (Direct Web3Forms Delivery + Automatic mailto: Fallback)
   const WEB3FORMS_KEY = 'YOUR_WEB3FORMS_ACCESS_KEY'; // Paste your free key from https://web3forms.com/
