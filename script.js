@@ -159,7 +159,7 @@ document.addEventListener('DOMContentLoaded', () => {
     themeToast.textContent = message;
     themeToast.classList.add('show');
     clearTimeout(toastTimeout);
-    toastTimeout = setTimeout(() => themeToast.classList.remove('show'), 1600);
+    toastTimeout = setTimeout(() => themeToast.classList.remove('show'), 1800);
   }
 
   function applyTheme(index, showFeedback = false) {
@@ -188,15 +188,9 @@ document.addEventListener('DOMContentLoaded', () => {
   function cycleTheme() { applyTheme((currentThemeIndex + 1) % THEMES.length, true); }
   themeToggleBtn?.addEventListener('click', cycleTheme);
 
- 
-/* ==========================================================================
-   Malshree Dhun & Mangal Dhun Web Audio Player + Music-Reactive Bulb
-   ========================================================================== */
-(() => {
+  // 6. Malshree Dhun & Mangal Dhun Player + Music-Reactive Bulb + Dashain Kites
   const playMusicBtn = document.getElementById('playMusicBtn');
   const playMangalBtn = document.getElementById('playMangalBtn');
-  const bulbBtn = document.getElementById('themeToggleBtn');
-  const ambientBulb = document.getElementById('ambientBulbLight');
 
   let audioCtx = null;
   let masterGain = null;
@@ -204,6 +198,7 @@ document.addEventListener('DOMContentLoaded', () => {
   let stopTimer = null;
   let bulbTimers = [];
   let activeNodes = [];
+  let kiteCleanupTimer = null;
 
   const NOTE_FREQ = {
     'A3': 220.00,  'B3': 246.94,
@@ -286,13 +281,83 @@ document.addEventListener('DOMContentLoaded', () => {
     54,55,56,57, 54,55,56,57, 54,55,56,62,63
   ];
 
+  function createKiteSVG(primaryColor, secondaryColor) {
+    return `
+      <svg class="kite-svg" viewBox="0 0 80 120" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <path d="M40 42 Q26 78 6 116" fill="none" stroke="rgba(100,116,139,0.4)" stroke-width="1" stroke-dasharray="3 3" />
+        <g class="kite-tail">
+          <path d="M40 72 Q48 86 38 98 Q30 108 42 118" fill="none" stroke="${secondaryColor}" stroke-width="2.2" stroke-linecap="round" />
+          <polygon points="39,86 45,83 43,90" fill="${primaryColor}" />
+          <polygon points="37,102 31,99 33,106" fill="${primaryColor}" />
+        </g>
+        <polygon points="40,4 68,38 40,72" fill="${primaryColor}" />
+        <polygon points="40,4 12,38 40,72" fill="${secondaryColor}" />
+        <line x1="40" y1="4" x2="40" y2="72" stroke="rgba(15,23,42,0.45)" stroke-width="1.4" />
+        <path d="M12 38 Q40 24 68 38" fill="none" stroke="rgba(15,23,42,0.45)" stroke-width="1.4" />
+      </svg>`;
+  }
+
+  function startKites() {
+    clearTimeout(kiteCleanupTimer);
+    let sky = document.getElementById('kiteSky');
+    if (!sky) {
+      sky = document.createElement('div');
+      sky.id = 'kiteSky';
+      sky.setAttribute('aria-hidden', 'true');
+      document.body.appendChild(sky);
+    }
+
+    const palette = [
+      'var(--accent-color)', '#fbbf24', '#38bdf8', '#fb7185',
+      '#34d399', '#a78bfa', '#f97316', '#f472b6', '#fde047'
+    ];
+    const rand = (min, max) => Math.random() * (max - min) + min;
+    const pick = () => palette[Math.floor(Math.random() * palette.length)];
+
+    const kiteCount = 9;
+    let html = '';
+    for (let i = 0; i < kiteCount; i++) {
+      const c1 = i % 3 === 0 ? 'var(--accent-color)' : pick();
+      let c2 = pick();
+      if (c2 === c1) c2 = '#fbbf24';
+
+      const dirClass = Math.random() < 0.5 ? 'dir-right' : 'dir-left';
+      const top = `${rand(6, 82).toFixed(1)}vh`;
+      const size = `${rand(36, 66).toFixed(0)}px`;
+      const dur = `${rand(14, 26).toFixed(1)}s`;
+      const delay = `${(-rand(0, 24)).toFixed(1)}s`;
+      const bob = `${rand(2.6, 4.6).toFixed(1)}s`;
+      const dy1 = `${rand(-12, 12).toFixed(1)}vh`;
+      const dy2 = `${rand(-12, 12).toFixed(1)}vh`;
+      const dy3 = `${rand(-12, 12).toFixed(1)}vh`;
+
+      html += `
+        <div class="kite-wrap ${dirClass}" style="--kite-top:${top};--kite-size:${size};--kite-dur:${dur};--kite-delay:${delay};--bob-dur:${bob};--dy1:${dy1};--dy2:${dy2};--dy3:${dy3};">
+          ${createKiteSVG(c1, c2)}
+        </div>`;
+    }
+
+    sky.innerHTML = html;
+    requestAnimationFrame(() => sky.classList.add('flying'));
+  }
+
+  function stopKites() {
+    const sky = document.getElementById('kiteSky');
+    if (!sky) return;
+    sky.classList.remove('flying');
+    clearTimeout(kiteCleanupTimer);
+    kiteCleanupTimer = setTimeout(() => {
+      if (!activeTrack && sky) sky.innerHTML = '';
+    }, 2300);
+  }
+
   function pulseBulb(isDownbeat = false) {
-    bulbBtn?.classList.add('music-pulse');
-    setTimeout(() => bulbBtn?.classList.remove('music-pulse'), 180);
-    if (isDownbeat && ambientBulb) {
-      ambientBulb.classList.remove('flash');
-      void ambientBulb.offsetWidth;
-      ambientBulb.classList.add('flash');
+    themeToggleBtn?.classList.add('music-pulse');
+    setTimeout(() => themeToggleBtn?.classList.remove('music-pulse'), 180);
+    if (isDownbeat && ambientLight) {
+      ambientLight.classList.remove('flash');
+      void ambientLight.offsetWidth;
+      ambientLight.classList.add('flash');
     }
   }
 
@@ -344,7 +409,7 @@ document.addEventListener('DOMContentLoaded', () => {
     activeNodes.push(osc);
   }
 
-  function resetButtons() {
+  function resetMusicButtons() {
     if (playMangalBtn) {
       playMangalBtn.classList.remove('playing');
       playMangalBtn.innerHTML = '<i class="fa-solid fa-music"></i> <span>Play Mangal Dhun</span>';
@@ -366,8 +431,9 @@ document.addEventListener('DOMContentLoaded', () => {
       try { masterGain.disconnect(); } catch (_) {}
       masterGain = null;
     }
-    bulbBtn?.classList.remove('music-pulse');
-    resetButtons();
+    themeToggleBtn?.classList.remove('music-pulse');
+    resetMusicButtons();
+    stopKites();
   }
 
   async function playDhun(trackName) {
@@ -385,6 +451,8 @@ document.addEventListener('DOMContentLoaded', () => {
     masterGain.connect(audioCtx.destination);
 
     activeTrack = trackName;
+    startKites();
+
     const isMalshree = trackName === 'malshree';
     const btn = isMalshree ? playMusicBtn : playMangalBtn;
     const stopLabel = isMalshree ? 'Stop Malshree Dhun' : 'Stop Mangal Dhun';
@@ -393,10 +461,9 @@ document.addEventListener('DOMContentLoaded', () => {
       btn.innerHTML = `<i class="fa-solid fa-stop"></i> <span>${stopLabel}</span>`;
     }
 
-    const beatSec = 60 / 120; // 120 BPM
+    const beatSec = 60 / 120;
     let t = audioCtx.currentTime + 0.1;
 
-    // Soft D + A Tanpura drone
     [146.83, 220.0].forEach((freq) => {
       const osc = audioCtx.createOscillator();
       const gain = audioCtx.createGain();
@@ -433,7 +500,31 @@ document.addEventListener('DOMContentLoaded', () => {
 
   playMangalBtn?.addEventListener('click', () => playDhun('mangal'));
   playMusicBtn?.addEventListener('click', () => playDhun('malshree'));
-})();
+
+  // Direct URL hash links: #malshree and #mangal
+  function handleMusicHash() {
+    const hash = window.location.hash.toLowerCase();
+    const track = hash === '#malshree' ? 'malshree' : hash === '#mangal' ? 'mangal' : null;
+    if (!track) return;
+
+    const btn = track === 'malshree' ? playMusicBtn : playMangalBtn;
+    btn?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+
+    playDhun(track).then(() => {
+      if (audioCtx && audioCtx.state === 'suspended') {
+        showToast(`🎵 Tap anywhere to start ${track === 'malshree' ? 'Malshree' : 'Mangal'} Dhun`);
+        const unlock = () => {
+          stopDhun();
+          playDhun(track);
+        };
+        window.addEventListener('pointerdown', unlock, { once: true });
+        window.addEventListener('keydown', unlock, { once: true });
+      }
+    });
+  }
+
+  window.addEventListener('hashchange', handleMusicHash);
+  handleMusicHash();
 
   // 7. Contact Form (Direct Web3Forms Delivery + Automatic mailto: Fallback)
   const WEB3FORMS_KEY = 'YOUR_WEB3FORMS_ACCESS_KEY'; // Paste your free key from https://web3forms.com/
@@ -608,7 +699,8 @@ document.addEventListener('DOMContentLoaded', () => {
   const COMMANDS = [
     { icon: 'fa-lightbulb', label: 'Switch Bulb Lighting Color', tag: 'Theme', action: cycleTheme },
     { icon: 'fa-file-pdf', label: 'Open Resume (PDF)', tag: 'Resume', action: () => window.open('resume/Sangharsha_Dhital_Resume.pdf', '_blank', 'noreferrer') },
-    { icon: 'fa-music', label: 'Play / Stop Malshree Dhun', tag: 'Audio', action: toggleMalshree },
+    { icon: 'fa-music', label: 'Play / Stop Malshree Dhun', tag: 'Audio', action: () => playDhun('malshree') },
+    { icon: 'fa-music', label: 'Play / Stop Mangal Dhun', tag: 'Audio', action: () => playDhun('mangal') },
     { icon: 'fa-copy', label: 'Copy Email (sdhital4@mail.ccsf.edu)', tag: 'Contact', action: copyEmailToClipboard },
     { icon: 'fa-user', label: 'Jump to About Me', tag: 'Section', action: () => location.hash = '#about' },
     { icon: 'fa-laptop-code', label: 'Jump to Featured Projects', tag: 'Section', action: () => location.hash = '#services' },
