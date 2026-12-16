@@ -767,6 +767,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
   function stopDhun() {
     activeTrack = null;
+    if (['#malshree', '#mangal', '#jingle'].includes(window.location.hash.toLowerCase())) {
+      history.replaceState(null, '', window.location.pathname + window.location.search);
+    }
     clearTimeout(stopTimer);
     bulbTimers.forEach(clearTimeout);
     bulbTimers = [];
@@ -797,6 +800,7 @@ document.addEventListener('DOMContentLoaded', () => {
     masterGain.connect(audioCtx.destination);
 
     activeTrack = trackName;
+    history.replaceState(null, '', `#${trackName}`);
     const beatSec = 60 / 120;
     let t = audioCtx.currentTime + 0.1;
 
