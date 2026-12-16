@@ -2,6 +2,7 @@
    Sangharsha Dhital - Modern Portfolio Stylesheet
    10 Eye-Soothing Bulb Themes, White-Wash Hero Banner, Theme-Synced SVG
    ========================================================================== */
+
 /* Flying Dashain Kites (Random across full screen while Dhun plays) */
 #kiteSky {
   position: fixed;
@@ -104,7 +105,6 @@
   transition: opacity 1s ease;
 }
 
-/* Soft warm glow casting down from the bottom edge of the navbar */
 #christmasVibe::before {
   content: '';
   position: fixed;
@@ -130,7 +130,6 @@
   );
 }
 
-/* Roofline container anchored directly under #navbar */
 #xmasGarland {
   position: fixed;
   top: var(--xmas-nav-bottom, 68px);
@@ -149,7 +148,6 @@
   overflow: visible;
 }
 
-/* Two-tone braided cord (crisp on light hero + gleams on dark navbar/themes) */
 .xmas-wire-base {
   fill: none;
   stroke: #1e293b;
@@ -182,7 +180,6 @@
   text-shadow: 0 0 6px rgba(251, 191, 36, 0.95), 0 1px 2px rgba(0, 0, 0, 0.6);
 }
 
-/* Roofline bulbs */
 .xmas-bulb-wrap {
   position: absolute;
   transform-origin: top center;
@@ -247,7 +244,6 @@
   opacity: 1;
 }
 
-/* Cascading vertical side-curtain strands */
 .xmas-drop {
   position: absolute;
   width: 2px;
@@ -284,6 +280,15 @@
     0 0 8px 2px var(--bulb-c, #fbbf24),
     0 0 18px 5px color-mix(in srgb, var(--bulb-c, #fbbf24) 40%, transparent);
   animation: xmasTwinkle var(--twinkle-dur, 2s) ease-in-out var(--twinkle-delay, 0s) infinite alternate;
+  transition: transform 0.16s ease, box-shadow 0.16s ease, filter 0.16s ease;
+}
+
+.xmas-drop-bead.note-hit {
+  transform: translate(-50%, -50%) scale(1.6);
+  filter: brightness(1.35);
+  box-shadow:
+    0 0 12px 4px #ffffff,
+    0 0 26px 9px var(--bulb-c, #fbbf24);
 }
 
 .xmas-drop-star {
@@ -306,7 +311,14 @@
   text-shadow: 0 0 10px #ffffff, 0 0 24px var(--bulb-c, #fbbf24);
 }
 
-/* Crisp + soft bokeh snowflakes */
+.xmas-drop-star.note-hit {
+  transform: translateX(-50%) scale(1.45) rotate(18deg);
+  color: #ffffff;
+  text-shadow:
+    0 0 12px #ffffff,
+    0 0 26px var(--bulb-c, #fbbf24);
+}
+
 .snowflake {
   position: absolute;
   top: -30px;
@@ -348,7 +360,6 @@
   100% { transform: translate3d(0, 108vh, 0) rotate(360deg); }
 }
 
-/* Keep mobile uncluttered: show only the outermost side curtain strands */
 @media (max-width: 768px) {
   .xmas-drop.drop-inner { display: none; }
   .xmas-drop { height: calc(var(--drop-len, 160px) * 0.65); }
@@ -357,7 +368,7 @@
 @media (prefers-reduced-motion: reduce) {
   #christmasVibe { display: none; }
 }
-   
+
 /* 1. Default: Crimson Light */
 :root,
 body[data-theme="light-crimson"] {
@@ -602,6 +613,8 @@ body[data-theme="light-sky"] {
 html {
   scroll-behavior: smooth;
   font-size: 16px;
+  overflow-x: hidden;
+  max-width: 100%;
 }
 
 body {
@@ -610,6 +623,7 @@ body {
   color: var(--text-primary);
   line-height: 1.6;
   overflow-x: hidden;
+  max-width: 100%;
   -webkit-font-smoothing: antialiased;
   cursor: var(--cursor-svg);
   transition: background-color 0.45s ease, color 0.35s ease;
@@ -632,7 +646,6 @@ ul { list-style: none; }
 button { font-family: inherit; cursor: pointer; border: none; background: none; }
 img { max-width: 100%; height: auto; display: block; }
 
-/* Accessible keyboard focus ring */
 a:focus-visible,
 button:focus-visible,
 input:focus-visible,
@@ -689,7 +702,7 @@ textarea:focus-visible {
   position: fixed;
   top: 84px;
   right: 24px;
-  z-index: 1001;
+  z-index: 1006;
   padding: 8px 14px;
   border-radius: 20px;
   background: var(--bg-card);
@@ -992,7 +1005,7 @@ section .title::after {
   flex-wrap: wrap;
   align-items: flex-end;
   gap: 12px;
-  margin-bottom: 8px;
+  margin-bottom: 10px;
 }
 
 /* Inline SVG Skyline resting right on top of the Himalayan Roots badge */
@@ -1001,6 +1014,7 @@ section .title::after {
   flex-direction: column;
   align-items: stretch;
   padding-top: 0;
+  max-width: 100%;
 }
 
 .kicker-skyline-bg {
@@ -1039,139 +1053,6 @@ section .title::after {
   backdrop-filter: blur(6px);
 }
 
-.home .status-pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  padding: 6px 14px;
-  background: rgba(255, 255, 255, 0.88);
-  color: #1e293b;
-  border: 1px solid rgba(15, 23, 42, 0.12);
-  border-radius: 20px;
-  font-size: 0.8rem;
-  font-weight: 600;
-  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.06);
-}
-
-.home .status-dot {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: #22c55e;
-  box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.25);
-}
-
-/* Hero Typography (stays crisp & dark over the white hero wash across all 10 themes) */
-.home .text-1 {
-  font-size: 1.25rem;
-  font-weight: 500;
-  color: #334155;
-  margin-bottom: 0;
-}
-
-.home .text-2 {
-  font-size: clamp(2.3rem, 4.6vw, 3.45rem);
-  font-weight: 800;
-  color: #0f172a;
-  line-height: 1.05;
-  margin-bottom: 4px;
-}
-
-.home .text-3 {
-  font-size: clamp(1.25rem, 2.4vw, 1.85rem);
-  font-weight: 600;
-  color: #1e293b;
-  margin-bottom: 8px;
-}
-
-.home .text-3 .typing {
-  color: var(--accent-color);
-  font-weight: 700;
-}
-
-.home .home-bio {
-  font-size: 0.96rem;
-  line-height: 1.55;
-  color: #334155;
-  max-width: 540px;
-  margin-bottom: 12px;
-}
-
-/* Equal-width 3-column grid so Row 1 and Row 2 align edge-to-edge */
-.home .home-cta-group {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 10px;
-  max-width: 520px;
-  margin-bottom: 10px;
-}
-
-.home .home-cta-group .btn {
-  width: 100%;
-  justify-content: center;
-  padding: 9px 10px;
-  font-size: 0.85rem;
-  white-space: nowrap;
-}
-
-@media (max-width: 560px) {
-  .home .home-cta-group {
-    grid-template-columns: 1fr;
-  }
-}
-
-.home .btn-outline,
-.home .btn-audio {
-  background: rgba(255, 255, 255, 0.88);
-  color: #0f172a;
-  border: 1px solid rgba(15, 23, 42, 0.14);
-  backdrop-filter: blur(6px);
-}
-
-.home .btn-outline:hover,
-.home .btn-audio:hover {
-  border-color: var(--accent-color);
-  color: var(--accent-color);
-  background: #ffffff;
-}
-
-.home .btn-audio.playing {
-  border-color: var(--accent-color);
-  color: var(--accent-color);
-  background: rgba(var(--accent-rgb), 0.1);
-}
-
-/* Connect / Social Strip (visible above the fold) */
-.home .social-strip {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  margin-top: 0;
-  padding-top: 10px;
-  border-top: 1px solid rgba(15, 23, 42, 0.08);
-  color: #334155;
-  font-size: 0.9rem;
-  font-weight: 600;
-}
-
-.home .social-strip a {
-  width: 34px;
-  height: 34px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: 50%;
-  background: rgba(255, 255, 255, 0.88);
-  color: #1e293b;
-  border: 1px solid rgba(15, 23, 42, 0.14);
-  transition: transform 0.2s ease, border-color 0.2s ease, color 0.2s ease;
-}
-
-.home .social-strip a:hover {
-  color: var(--accent-color);
-  border-color: var(--accent-color);
-  transform: translateY(-2px);
-}
 /* Blinking Green Live Signal Pill */
 .status-pill {
   display: inline-flex;
@@ -1216,27 +1097,28 @@ section .title::after {
   }
 }
 
-/* Hero typography & buttons locked to crisp dark slate over white banner wash */
+/* Hero typography locked to crisp dark slate over white banner wash across all 10 themes */
 .home .text-1 {
-  font-size: clamp(1.25rem, 2.2vw, 1.65rem);
+  font-size: clamp(1.2rem, 2vw, 1.45rem);
   font-weight: 500;
   color: #334155;
+  margin-bottom: 0;
 }
 
 .home .text-2 {
-  font-size: clamp(2.4rem, 5vw, 3.85rem);
+  font-size: clamp(2.3rem, 4.6vw, 3.55rem);
   font-weight: 800;
   color: #0f172a;
-  line-height: 1.08;
+  line-height: 1.06;
   letter-spacing: -0.03em;
-  margin: 6px 0;
+  margin: 2px 0 6px;
 }
 
 .home .text-3 {
-  font-size: clamp(1.35rem, 2.6vw, 1.9rem);
+  font-size: clamp(1.25rem, 2.4vw, 1.85rem);
   font-weight: 600;
   color: #0f172a;
-  margin-bottom: 16px;
+  margin-bottom: 10px;
 }
 
 .home .text-3 span.typing {
@@ -1247,25 +1129,28 @@ section .title::after {
 }
 
 .home .home-bio {
-  font-size: 1.04rem;
+  font-size: 0.98rem;
   color: #334155;
-  line-height: 1.7;
-  margin-bottom: 28px;
+  line-height: 1.6;
+  margin-bottom: 16px;
   max-width: 540px;
 }
 
-.home-cta-group {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
+/* Equal-width 3-column grid so Row 1 and Row 2 align edge-to-edge */
+.home .home-cta-group {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 10px;
-  max-width: 560px;
-  margin-bottom: 28px;
+  max-width: 520px;
+  margin-bottom: 10px;
 }
 
-.home-cta-group .btn {
-  padding: 10px 15px;
-  font-size: 0.88rem;
+.home .home-cta-group .btn {
+  width: 100%;
+  justify-content: center;
+  padding: 9px 10px;
+  font-size: 0.85rem;
+  white-space: nowrap;
 }
 
 .home .btn-outline,
@@ -1284,17 +1169,19 @@ section .title::after {
   border-color: var(--accent-color);
 }
 
-.social-strip {
+/* Connect / Social Strip (visible above the fold) */
+.home .social-strip {
   display: flex;
   align-items: center;
-  gap: 14px;
-  padding-top: 18px;
-  border-top: 1px solid rgba(15, 23, 42, 0.14);
+  gap: 12px;
+  margin-top: 6px;
+  padding-top: 12px;
+  border-top: 1px solid rgba(15, 23, 42, 0.12);
   max-width: 520px;
 }
 
 .social-strip .social-label {
-  font-size: 0.8rem;
+  font-size: 0.78rem;
   font-weight: 700;
   letter-spacing: 0.06em;
   text-transform: uppercase;
@@ -1302,16 +1189,16 @@ section .title::after {
 }
 
 .social-strip a {
-  width: 38px;
-  height: 38px;
-  border-radius: var(--radius-sm);
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
   background: rgba(255, 255, 255, 0.92);
   border: 1px solid #cbd5e1;
-  display: flex;
+  display: inline-flex;
   align-items: center;
   justify-content: center;
   color: #334155;
-  font-size: 1rem;
+  font-size: 0.95rem;
   box-shadow: 0 2px 6px rgba(15, 23, 42, 0.05);
 }
 
@@ -1729,17 +1616,57 @@ footer {
 .footer-content a { color: var(--accent-color); font-weight: 600; }
 .footer-tagline { font-size: 0.8rem !important; color: var(--text-muted) !important; margin-top: 6px; }
 
-/* Responsive */
+/* ===== Responsive & Mobile Polish ===== */
 @media (max-width: 992px) {
   .navbar .menu {
-    position: fixed; top: 0; right: -100%; width: 280px; height: 100vh;
-    background-color: var(--bg-card); border-left: 1px solid var(--border-color);
-    flex-direction: column; justify-content: center; gap: 24px; transition: var(--transition);
-    box-shadow: var(--shadow-lg);
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100dvh;
+    background-color: var(--bg-card);
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 24px;
+    z-index: 998;
+    transform: translateX(100%);
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition: transform 0.3s ease, opacity 0.25s ease, visibility 0.3s ease;
   }
-  .navbar .menu.active { right: 0; }
-  .navbar:not(.sticky) .menu li a { color: var(--text-secondary); }
-  .mobile-menu-btn { display: block; }
+
+  .navbar .menu.active {
+    transform: translateX(0);
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+  }
+
+  .navbar:not(.sticky) .menu li a {
+    color: var(--text-secondary);
+  }
+
+  .navbar .logo,
+  #themeToggleBtn,
+  #mobileMenuBtn {
+    position: relative;
+    z-index: 1005;
+  }
+
+  .mobile-menu-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 38px;
+    height: 38px;
+    border-radius: 10px;
+    background: var(--bg-card);
+    color: var(--text-primary);
+    border: 1px solid var(--border-color);
+    font-size: 1.15rem;
+  }
+
   .hire-btn, .cmd-btn { display: none; }
   .about .about-content, .contact .contact-content { grid-template-columns: 1fr; gap: 40px; }
   .about .column.left .image-wrapper { max-width: 320px; }
@@ -1759,12 +1686,42 @@ footer {
   }
 }
 
-@media (max-width: 600px) {
+@media (max-width: 560px) {
   section { padding: 70px 0; }
-  .home-cta-group { flex-direction: column; align-items: stretch; }
-  .home-cta-group .btn, .btn { width: 100%; }
+
+  .home {
+    padding: 78px 0 24px;
+  }
+
+  .home .kicker .badge {
+    font-size: 0.68rem;
+    padding: 5px 11px;
+  }
+
+  .home .text-2 {
+    font-size: 2.15rem;
+  }
+
+  .home .text-3 {
+    font-size: 1.2rem;
+  }
+
+  /* Clean 2-column button grid on phones so Connect stays visible */
+  .home .home-cta-group {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    max-width: 100%;
+  }
+
+  .home .home-cta-group .btn {
+    padding: 8px 6px;
+    font-size: 0.78rem;
+  }
+
+  .home .home-cta-group .btn:nth-child(3) {
+    grid-column: 1 / -1;
+  }
+
   .contact-form .fields { grid-template-columns: 1fr; }
   .button-area { flex-direction: column; }
-  .kicker-skyline-wrap { padding-top: 60px; }
-  .kicker-skyline-bg { left: -8px; bottom: 32px; width: 265px; }
 }
