@@ -154,12 +154,14 @@ document.addEventListener('DOMContentLoaded', () => {
   const savedThemeId = localStorage.getItem(THEME_STORAGE_KEY);
   let currentThemeIndex = Math.max(0, THEMES.findIndex((t) => t.id === savedThemeId));
 
-  function showToast(message) {
+  function showToast(message, duration = 1800) {
     if (!themeToast) return;
     themeToast.textContent = message;
     themeToast.classList.add('show');
     clearTimeout(toastTimeout);
-    toastTimeout = setTimeout(() => themeToast.classList.remove('show'), 1800);
+    if (duration > 0) {
+      toastTimeout = setTimeout(() => themeToast.classList.remove('show'), duration);
+    }
   }
 
   function applyTheme(index, showFeedback = false) {
@@ -188,9 +190,10 @@ document.addEventListener('DOMContentLoaded', () => {
   function cycleTheme() { applyTheme((currentThemeIndex + 1) % THEMES.length, true); }
   themeToggleBtn?.addEventListener('click', cycleTheme);
 
-  // 6. Malshree Dhun & Mangal Dhun Player + Music-Reactive Bulb + Dashain Kites
+  // 6. Malshree Dhun, Mangal Dhun & Jingle Bells + Kites + Christmas Vibes
   const playMusicBtn = document.getElementById('playMusicBtn');
   const playMangalBtn = document.getElementById('playMangalBtn');
+  const playJingleBtn = document.getElementById('playJingleBtn');
 
   let audioCtx = null;
   let masterGain = null;
@@ -199,12 +202,16 @@ document.addEventListener('DOMContentLoaded', () => {
   let bulbTimers = [];
   let activeNodes = [];
   let kiteCleanupTimer = null;
+  let xmasWaveIndex = 0;
+  let xmasBreezeHandler = null;
+  let xmasNavSyncHandler = null;
 
   const NOTE_FREQ = {
     'A3': 220.00,  'B3': 246.94,
-    'C#4': 277.18, 'D4': 293.66, 'E4': 329.63, 'F4': 349.23, 'F#4': 369.99,
-    'G4': 392.00,  'A4': 440.00, 'Bb4': 466.16, 'B4': 493.88,
-    'C5': 523.25,  'C#5': 554.37, 'D5': 587.33, 'E5': 659.25, 'F5': 698.46
+    'C4': 261.63,  'C#4': 277.18, 'D4': 293.66, 'E4': 329.63, 'F4': 349.23, 'F#4': 369.99,
+    'G4': 392.00,  'A4': 440.00,  'Bb4': 466.16, 'B4': 493.88,
+    'C5': 523.25,  'C#5': 554.37, 'D5': 587.33, 'E5': 659.25, 'F5': 698.46,
+    'G5': 783.99,  'A5': 880.00
   };
 
   // Malshree Dhun (D Major, 7/4 Time, 120 BPM)
@@ -281,6 +288,43 @@ document.addEventListener('DOMContentLoaded', () => {
     54,55,56,57, 54,55,56,57, 54,55,56,62,63
   ];
 
+  // Jingle Bells (C Major, 4/4 Time, 120 BPM — 32 Measures)
+  const JINGLE_SCORE = [
+    ['G4',1],['E5',1],['D5',1],['C5',1],
+    ['G4',2],[null,1],['G4',0.5],['G4',0.5],
+    ['G4',1],['E5',1],['D5',1],['C5',1],
+    ['A4',4],
+    ['A4',1],['F5',1],['E5',1],['D5',1],
+    ['B4',4],
+    ['G5',1.5],['G5',0.5],['F5',1],['D5',1],
+    ['E5',4],
+    ['G4',1],['E5',1],['D5',1],['C5',1],
+    ['G4',2],[null,1],['G4',0.5],['G4',0.5],
+    ['G4',1],['E5',1],['D5',1],['C5',1],
+    ['A4',4],
+    ['A4',1],['F5',1],['E5',1],['D5',1],
+    ['G5',1],['G5',1],['G5',1],['G5',1],
+    ['A5',1],['G5',1],['F5',1],['D5',1],
+    ['C5',2],['G5',2],
+    ['E4',1],['E4',1],['E4',2],
+    ['E4',1],['E4',1],['E4',2],
+    ['E4',1],['G4',1],['C4',1],['D4',1],
+    ['E4',4],
+    ['F4',1],['F4',1],['F4',1],['F4',1],
+    ['F4',1],['E4',1],['E4',1],['E4',0.5],['E4',0.5],
+    ['E4',1],['D4',1],['D4',1],['E4',1],
+    ['D4',2],['G4',2],
+    ['E4',1],['E4',1],['E4',2],
+    ['E4',1],['E4',1],['E4',2],
+    ['E4',1],['G4',1],['C4',1],['D4',1],
+    ['E4',4],
+    ['F4',1],['F4',1],['F4',1],['F4',1],
+    ['F4',1],['E4',1],['E4',1],['E4',0.5],['E4',0.5],
+    ['G4',1],['G4',1],['F4',1],['D4',1],
+    ['C4',2],['C5',2]
+  ];
+
+  // --- Visual Effects: Dashain Kites & Christmas Vibes ---
   function createKiteSVG(primaryColor, secondaryColor) {
     return `
       <svg class="kite-svg" viewBox="0 0 80 120" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -314,25 +358,15 @@ document.addEventListener('DOMContentLoaded', () => {
     const rand = (min, max) => Math.random() * (max - min) + min;
     const pick = () => palette[Math.floor(Math.random() * palette.length)];
 
-    const kiteCount = 9;
     let html = '';
-    for (let i = 0; i < kiteCount; i++) {
+    for (let i = 0; i < 9; i++) {
       const c1 = i % 3 === 0 ? 'var(--accent-color)' : pick();
       let c2 = pick();
       if (c2 === c1) c2 = '#fbbf24';
 
       const dirClass = Math.random() < 0.5 ? 'dir-right' : 'dir-left';
-      const top = `${rand(6, 82).toFixed(1)}vh`;
-      const size = `${rand(36, 66).toFixed(0)}px`;
-      const dur = `${rand(14, 26).toFixed(1)}s`;
-      const delay = `${(-rand(0, 24)).toFixed(1)}s`;
-      const bob = `${rand(2.6, 4.6).toFixed(1)}s`;
-      const dy1 = `${rand(-12, 12).toFixed(1)}vh`;
-      const dy2 = `${rand(-12, 12).toFixed(1)}vh`;
-      const dy3 = `${rand(-12, 12).toFixed(1)}vh`;
-
       html += `
-        <div class="kite-wrap ${dirClass}" style="--kite-top:${top};--kite-size:${size};--kite-dur:${dur};--kite-delay:${delay};--bob-dur:${bob};--dy1:${dy1};--dy2:${dy2};--dy3:${dy3};">
+        <div class="kite-wrap ${dirClass}" style="--kite-top:${rand(6, 82).toFixed(1)}vh;--kite-size:${rand(36, 66).toFixed(0)}px;--kite-dur:${rand(14, 26).toFixed(1)}s;--kite-delay:${(-rand(0, 24)).toFixed(1)}s;--bob-dur:${rand(2.6, 4.6).toFixed(1)}s;--dy1:${rand(-12, 12).toFixed(1)}vh;--dy2:${rand(-12, 12).toFixed(1)}vh;--dy3:${rand(-12, 12).toFixed(1)}vh;">
           ${createKiteSVG(c1, c2)}
         </div>`;
     }
@@ -347,10 +381,260 @@ document.addEventListener('DOMContentLoaded', () => {
     sky.classList.remove('flying');
     clearTimeout(kiteCleanupTimer);
     kiteCleanupTimer = setTimeout(() => {
-      if (!activeTrack && sky) sky.innerHTML = '';
+      if (activeTrack !== 'malshree' && activeTrack !== 'mangal' && sky) sky.innerHTML = '';
     }, 2300);
   }
 
+  function syncChristmasNavOffset() {
+    const layer = document.getElementById('christmasVibe');
+    if (!layer) return;
+    const navRect = navbar?.getBoundingClientRect();
+    const bottom = navRect ? Math.max(0, Math.round(navRect.bottom)) : 68;
+    layer.style.setProperty('--xmas-nav-bottom', `${bottom}px`);
+  }
+
+  function startChristmasVibes() {
+    let layer = document.getElementById('christmasVibe');
+    if (!layer) {
+      layer = document.createElement('div');
+      layer.id = 'christmasVibe';
+      layer.setAttribute('aria-hidden', 'true');
+      document.body.appendChild(layer);
+    }
+
+    syncChristmasNavOffset();
+
+    if (!layer.children.length) {
+      const garland = document.createElement('div');
+      garland.id = 'xmasGarland';
+
+      // 3 gentle scallops hugging the bottom edge of the navbar
+      const wirePath = 'M 0,2 Q 200,26 400,2 Q 600,26 800,2 Q 1000,26 1200,2';
+      garland.innerHTML = `
+        <svg class="xmas-wire-svg" viewBox="0 0 1200 32" preserveAspectRatio="none">
+          <path class="xmas-wire-base" d="${wirePath}" />
+          <path class="xmas-wire-shine" d="${wirePath}" />
+        </svg>
+      `;
+
+      const wireYAtPct = (pct) => {
+        const seg = (pct / 100) * 3;
+        const t = pct >= 100 ? 1 : seg - Math.floor(seg);
+        return 2 + 48 * t * (1 - t);
+      };
+
+      const colors = ['#f43f5e', '#fbbf24', '#34d399', '#38bdf8', '#f472b6', '#fb923c'];
+
+      // Pin stars where the 3 scallops meet
+      [33.33, 66.67].forEach((pct) => {
+        const pin = document.createElement('span');
+        pin.className = 'xmas-pin';
+        pin.textContent = '✦';
+        pin.style.left = `${pct}%`;
+        garland.appendChild(pin);
+      });
+
+      // 15 roofline bulbs along the 3 arcs
+      const arcStops = [0.15, 0.33, 0.50, 0.67, 0.85];
+      let bulbIdx = 0;
+      for (let arc = 0; arc < 3; arc++) {
+        arcStops.forEach((t) => {
+          const xPct = ((arc + t) / 3) * 100;
+          const yPx = wireYAtPct(xPct);
+
+          const wrap = document.createElement('div');
+          wrap.className = 'xmas-bulb-wrap';
+          wrap.style.left = `${xPct.toFixed(2)}%`;
+          wrap.style.top = `${yPx.toFixed(1)}px`;
+          wrap.dataset.xpct = xPct.toFixed(2);
+
+          const sway = document.createElement('div');
+          sway.className = 'xmas-bulb-sway';
+          sway.style.setProperty('--sway-dur', `${(3.0 + Math.random() * 1.8).toFixed(2)}s`);
+          sway.style.setProperty('--sway-delay', `${(-Math.random() * 3).toFixed(2)}s`);
+
+          const socket = document.createElement('div');
+          socket.className = 'xmas-socket';
+
+          const bulb = document.createElement('div');
+          bulb.className = 'xmas-bulb';
+          bulb.style.setProperty('--bulb-c', colors[bulbIdx % colors.length]);
+          bulb.style.setProperty('--twinkle-dur', `${(1.4 + Math.random() * 1.3).toFixed(2)}s`);
+          bulb.style.setProperty('--twinkle-delay', `${(-Math.random() * 2).toFixed(2)}s`);
+
+          sway.appendChild(socket);
+          sway.appendChild(bulb);
+          wrap.appendChild(sway);
+          garland.appendChild(wrap);
+          bulbIdx++;
+        });
+      }
+
+      // Window-frame cascading side curtain strands + 2 subtle pin accents
+      const drops = [
+        { xPct: 1.6,   len: 260, beads: 4, inner: false },
+        { xPct: 4.4,   len: 165, beads: 3, inner: true  },
+        { xPct: 7.4,   len: 92,  beads: 2, inner: true  },
+        { xPct: 33.33, len: 42,  beads: 1, inner: true  },
+        { xPct: 66.67, len: 42,  beads: 1, inner: true  },
+        { xPct: 92.6,  len: 92,  beads: 2, inner: true  },
+        { xPct: 95.6,  len: 165, beads: 3, inner: true  },
+        { xPct: 98.4,  len: 260, beads: 4, inner: false }
+      ];
+
+      drops.forEach((d, dIdx) => {
+        const drop = document.createElement('div');
+        drop.className = `xmas-drop${d.inner ? ' drop-inner' : ''}`;
+        drop.style.left = `${d.xPct}%`;
+        drop.style.top = `${wireYAtPct(d.xPct).toFixed(1)}px`;
+        drop.style.setProperty('--drop-len', `${d.len}px`);
+        drop.dataset.xpct = d.xPct;
+
+        const inner = document.createElement('div');
+        inner.className = 'xmas-drop-inner';
+        inner.style.setProperty('--sway-dur', `${(4.0 + Math.random() * 2.4).toFixed(2)}s`);
+        inner.style.setProperty('--sway-delay', `${(-Math.random() * 4).toFixed(2)}s`);
+
+        for (let b = 1; b <= d.beads; b++) {
+          const bead = document.createElement('span');
+          bead.className = 'xmas-drop-bead';
+          bead.style.top = `${(b / (d.beads + 0.6)) * 100}%`;
+          bead.style.setProperty('--bulb-c', colors[(dIdx + b) % colors.length]);
+          bead.style.setProperty('--twinkle-dur', `${(1.5 + Math.random() * 1.4).toFixed(2)}s`);
+          bead.style.setProperty('--twinkle-delay', `${(-Math.random() * 2).toFixed(2)}s`);
+          inner.appendChild(bead);
+        }
+
+        const star = document.createElement('span');
+        star.className = 'xmas-drop-star';
+        star.textContent = '✦';
+        star.style.setProperty('--bulb-c', colors[dIdx % colors.length]);
+        inner.appendChild(star);
+
+        drop.appendChild(inner);
+        garland.appendChild(drop);
+      });
+
+      layer.appendChild(garland);
+
+      // Mix crisp snowflakes + soft bokeh snow orbs
+      const glyphs = ['❄', '❅', '❆', '•'];
+      for (let i = 0; i < 40; i++) {
+        const flake = document.createElement('span');
+        const isBokeh = i % 4 === 0;
+        flake.className = isBokeh ? 'snowflake bokeh' : 'snowflake';
+        if (!isBokeh) flake.textContent = glyphs[i % glyphs.length];
+        flake.style.setProperty('--flake-left', `${(Math.random() * 100).toFixed(2)}vw`);
+        flake.style.setProperty('--flake-size', `${(isBokeh ? 7 + Math.random() * 9 : 10 + Math.random() * 11).toFixed(1)}px`);
+        flake.style.setProperty('--flake-dur', `${(7 + Math.random() * 8).toFixed(2)}s`);
+        flake.style.setProperty('--flake-delay', `${(-Math.random() * 12).toFixed(2)}s`);
+        flake.style.setProperty('--flake-drift', `${(Math.random() * 70 - 35).toFixed(0)}px`);
+        flake.style.setProperty('--flake-opacity', `${(0.45 + Math.random() * 0.45).toFixed(2)}`);
+        layer.appendChild(flake);
+      }
+    }
+
+    // Keep roofline glued to #navbar's bottom edge as it shrinks/sticks on scroll
+    if (!xmasNavSyncHandler) {
+      xmasNavSyncHandler = () => syncChristmasNavOffset();
+      window.addEventListener('scroll', xmasNavSyncHandler, { passive: true });
+      window.addEventListener('resize', xmasNavSyncHandler, { passive: true });
+    }
+
+    // Cursor breeze: gently sway nearby roofline bulbs & side curtain strands
+    if (!xmasBreezeHandler) {
+      xmasBreezeHandler = (e) => {
+        const items = layer.querySelectorAll('.xmas-bulb-wrap, .xmas-drop');
+        const mousePct = (e.clientX / window.innerWidth) * 100;
+        const navBottom = parseFloat(layer.style.getPropertyValue('--xmas-nav-bottom')) || 68;
+        const nearTop = e.clientY >= navBottom - 30 && e.clientY <= navBottom + 280;
+
+        items.forEach((el) => {
+          const dist = parseFloat(el.dataset.xpct) - mousePct;
+          if (nearTop && Math.abs(dist) < 12) {
+            const strength = el.classList.contains('xmas-drop') ? 10 : 20;
+            const tilt = (dist >= 0 ? 1 : -1) * (1 - Math.abs(dist) / 12) * strength;
+            el.style.setProperty('--breeze-deg', `${tilt.toFixed(1)}deg`);
+          } else {
+            el.style.setProperty('--breeze-deg', '0deg');
+          }
+        });
+      };
+      window.addEventListener('mousemove', xmasBreezeHandler, { passive: true });
+    }
+
+    requestAnimationFrame(() => layer.classList.add('active'));
+  }
+
+  function triggerXmasWave(isDownbeat = false, note = null) {
+    const layer = document.getElementById('christmasVibe');
+    if (!layer || !layer.classList.contains('active')) return;
+
+    // 1. Roofline 3-bulb traveling starburst wave
+    const wraps = layer.querySelectorAll('.xmas-bulb-wrap');
+    if (wraps.length) {
+      for (let offset = 0; offset < 3; offset++) {
+        const target = wraps[(xmasWaveIndex + offset) % wraps.length];
+        target.classList.add('wave-hit');
+        setTimeout(() => target.classList.remove('wave-hit'), 260);
+      }
+      xmasWaveIndex = (xmasWaveIndex + 1) % wraps.length;
+    }
+
+    // 2. Hanging curtain strands: pitch-reactive waterfall cascade mirrored left & right
+    const drops = Array.from(layer.querySelectorAll('.xmas-drop'));
+    if (drops.length) {
+      const freq = note && NOTE_FREQ[note] ? NOTE_FREQ[note] : 440;
+      const pairCount = Math.ceil(drops.length / 2);
+      const norm = Math.min(1, Math.max(0, (freq - 260) / (880 - 260)));
+      const pairIdx = Math.min(pairCount - 1, Math.floor(norm * pairCount));
+
+      const activeDrops = isDownbeat
+        ? drops
+        : [drops[pairIdx], drops[drops.length - 1 - pairIdx]].filter(Boolean);
+
+      activeDrops.forEach((drop) => {
+        const beads = drop.querySelectorAll('.xmas-drop-bead');
+        const star = drop.querySelector('.xmas-drop-star');
+        beads.forEach((bead, bIdx) => {
+          setTimeout(() => {
+            bead.classList.add('note-hit');
+            setTimeout(() => bead.classList.remove('note-hit'), 220);
+          }, bIdx * 45);
+        });
+        if (star) {
+          setTimeout(() => {
+            star.classList.add('note-hit');
+            setTimeout(() => star.classList.remove('note-hit'), 260);
+          }, beads.length * 45);
+        }
+      });
+    }
+
+    // 3. Downbeat wire & glow shimmer
+    if (isDownbeat) {
+      layer.classList.add('beat-pulse');
+      setTimeout(() => layer.classList.remove('beat-pulse'), 280);
+    }
+  }
+
+  function stopChristmasVibes() {
+    const layer = document.getElementById('christmasVibe');
+    if (layer) {
+      layer.classList.remove('active', 'beat-pulse');
+    }
+    if (xmasBreezeHandler) {
+      window.removeEventListener('mousemove', xmasBreezeHandler);
+      xmasBreezeHandler = null;
+    }
+    if (xmasNavSyncHandler) {
+      window.removeEventListener('scroll', xmasNavSyncHandler);
+      window.removeEventListener('resize', xmasNavSyncHandler);
+      xmasNavSyncHandler = null;
+    }
+  }
+
+  // --- Audio Synthesis ---
   function pulseBulb(isDownbeat = false) {
     themeToggleBtn?.classList.add('music-pulse');
     setTimeout(() => themeToggleBtn?.classList.remove('music-pulse'), 180);
@@ -409,6 +693,63 @@ document.addEventListener('DOMContentLoaded', () => {
     activeNodes.push(osc);
   }
 
+  function scheduleBellNote(freq, startTime, duration) {
+    if (!freq || !masterGain) return;
+    const osc1 = audioCtx.createOscillator();
+    const osc2 = audioCtx.createOscillator();
+    const overtoneGain = audioCtx.createGain();
+    const gain = audioCtx.createGain();
+
+    osc1.type = 'sine';
+    osc2.type = 'triangle';
+    osc1.frequency.setValueAtTime(freq, startTime);
+    osc2.frequency.setValueAtTime(freq * 2, startTime);
+    overtoneGain.gain.value = 0.22;
+
+    const ring = Math.max(duration, 0.38);
+    gain.gain.setValueAtTime(0.0001, startTime);
+    gain.gain.linearRampToValueAtTime(0.18, startTime + 0.012);
+    gain.gain.exponentialRampToValueAtTime(0.001, startTime + ring);
+
+    osc1.connect(gain);
+    osc2.connect(overtoneGain);
+    overtoneGain.connect(gain);
+    gain.connect(masterGain);
+
+    osc1.start(startTime);
+    osc2.start(startTime);
+    osc1.stop(startTime + ring + 0.02);
+    osc2.stop(startTime + ring + 0.02);
+    activeNodes.push(osc1, osc2);
+  }
+
+  function scheduleSleighBell(startTime, accent = false) {
+    if (!masterGain) return;
+    const bufferSize = Math.floor(audioCtx.sampleRate * 0.09);
+    const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+    const data = buffer.getChannelData(0);
+    for (let i = 0; i < bufferSize; i++) {
+      data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bufferSize * 0.35));
+    }
+
+    const noise = audioCtx.createBufferSource();
+    noise.buffer = buffer;
+    const bandpass = audioCtx.createBiquadFilter();
+    bandpass.type = 'bandpass';
+    bandpass.frequency.value = accent ? 6800 : 5400;
+    bandpass.Q.value = 4;
+
+    const gain = audioCtx.createGain();
+    gain.gain.setValueAtTime(accent ? 0.12 : 0.06, startTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, startTime + 0.09);
+
+    noise.connect(bandpass);
+    bandpass.connect(gain);
+    gain.connect(masterGain);
+    noise.start(startTime);
+    activeNodes.push(noise);
+  }
+
   function resetMusicButtons() {
     if (playMangalBtn) {
       playMangalBtn.classList.remove('playing');
@@ -417,6 +758,10 @@ document.addEventListener('DOMContentLoaded', () => {
     if (playMusicBtn) {
       playMusicBtn.classList.remove('playing');
       playMusicBtn.innerHTML = '<i class="fa-solid fa-music"></i> <span>Play Malshree Dhun</span>';
+    }
+    if (playJingleBtn) {
+      playJingleBtn.classList.remove('playing');
+      playJingleBtn.innerHTML = '<i class="fa-solid fa-snowflake"></i> <span>Play Jingle Bells</span>';
     }
   }
 
@@ -434,6 +779,7 @@ document.addEventListener('DOMContentLoaded', () => {
     themeToggleBtn?.classList.remove('music-pulse');
     resetMusicButtons();
     stopKites();
+    stopChristmasVibes();
   }
 
   async function playDhun(trackName) {
@@ -451,76 +797,127 @@ document.addEventListener('DOMContentLoaded', () => {
     masterGain.connect(audioCtx.destination);
 
     activeTrack = trackName;
-    startKites();
-
-    const isMalshree = trackName === 'malshree';
-    const btn = isMalshree ? playMusicBtn : playMangalBtn;
-    const stopLabel = isMalshree ? 'Stop Malshree Dhun' : 'Stop Mangal Dhun';
-    if (btn) {
-      btn.classList.add('playing');
-      btn.innerHTML = `<i class="fa-solid fa-stop"></i> <span>${stopLabel}</span>`;
-    }
-
     const beatSec = 60 / 120;
     let t = audioCtx.currentTime + 0.1;
 
-    [146.83, 220.0].forEach((freq) => {
-      const osc = audioCtx.createOscillator();
-      const gain = audioCtx.createGain();
-      osc.type = 'sine';
-      osc.frequency.value = freq;
-      gain.gain.value = 0.032;
-      osc.connect(gain);
-      gain.connect(masterGain);
-      osc.start(t);
-      activeNodes.push(osc);
-    });
-
-    const measures = isMalshree ? MALSHREE_M : MANGAL_M;
-    const order = isMalshree ? MALSHREE_ORDER : MANGAL_ORDER;
-    const rhythmBeats = isMalshree ? [0, 3, 5] : [0, 2];
-
-    order.forEach((barNum) => {
-      const barStart = t;
-      rhythmBeats.forEach((b, idx) => scheduleMadal(barStart + b * beatSec, idx === 0));
-
-      measures[barNum].forEach(([note, beats], noteIdx) => {
+    if (trackName === 'jingle') {
+      startChristmasVibes();
+      if (playJingleBtn) {
+        playJingleBtn.classList.add('playing');
+        playJingleBtn.innerHTML = '<i class="fa-solid fa-stop"></i> <span>Stop Jingle Bells</span>';
+      }
+      for (let b = 0; b < 128; b++) {
+        scheduleSleighBell(t + b * beatSec, b % 2 === 0);
+      }
+      JINGLE_SCORE.forEach(([note, beats], idx) => {
         const dur = beats * beatSec;
         const delayMs = (t - audioCtx.currentTime) * 1000;
-        scheduleNote(note ? NOTE_FREQ[note] : null, t, dur);
+        scheduleBellNote(note ? NOTE_FREQ[note] : null, t, dur);
         if (note) {
-          bulbTimers.push(setTimeout(() => pulseBulb(noteIdx === 0), Math.max(0, delayMs)));
+          bulbTimers.push(setTimeout(() => {
+            pulseBulb(idx % 4 === 0);
+            triggerXmasWave(idx % 4 === 0, note);
+          }, Math.max(0, delayMs)));
         }
         t += dur;
       });
-    });
+    } else {
+      startKites();
+      const isMalshree = trackName === 'malshree';
+      const btn = isMalshree ? playMusicBtn : playMangalBtn;
+      const stopLabel = isMalshree ? 'Stop Malshree Dhun' : 'Stop Mangal Dhun';
+      if (btn) {
+        btn.classList.add('playing');
+        btn.innerHTML = `<i class="fa-solid fa-stop"></i> <span>${stopLabel}</span>`;
+      }
+
+      [146.83, 220.0].forEach((freq) => {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'sine';
+        osc.frequency.value = freq;
+        gain.gain.value = 0.032;
+        osc.connect(gain);
+        gain.connect(masterGain);
+        osc.start(t);
+        activeNodes.push(osc);
+      });
+
+      const measures = isMalshree ? MALSHREE_M : MANGAL_M;
+      const order = isMalshree ? MALSHREE_ORDER : MANGAL_ORDER;
+      const rhythmBeats = isMalshree ? [0, 3, 5] : [0, 2];
+
+      order.forEach((barNum) => {
+        const barStart = t;
+        rhythmBeats.forEach((b, idx) => scheduleMadal(barStart + b * beatSec, idx === 0));
+
+        measures[barNum].forEach(([note, beats], noteIdx) => {
+          const dur = beats * beatSec;
+          const delayMs = (t - audioCtx.currentTime) * 1000;
+          scheduleNote(note ? NOTE_FREQ[note] : null, t, dur);
+          if (note) {
+            bulbTimers.push(setTimeout(() => pulseBulb(noteIdx === 0), Math.max(0, delayMs)));
+          }
+          t += dur;
+        });
+      });
+    }
 
     stopTimer = setTimeout(stopDhun, (t - audioCtx.currentTime) * 1000);
   }
 
   playMangalBtn?.addEventListener('click', () => playDhun('mangal'));
   playMusicBtn?.addEventListener('click', () => playDhun('malshree'));
+  playJingleBtn?.addEventListener('click', () => playDhun('jingle'));
 
-  // Direct URL hash links: #malshree and #mangal
+  // Direct URL hash links: #malshree, #mangal, #jingle
   function handleMusicHash() {
     const hash = window.location.hash.toLowerCase();
-    const track = hash === '#malshree' ? 'malshree' : hash === '#mangal' ? 'mangal' : null;
+    const track = hash === '#malshree' ? 'malshree'
+                : hash === '#mangal'   ? 'mangal'
+                : hash === '#jingle'   ? 'jingle'
+                : null;
     if (!track) return;
 
-    const btn = track === 'malshree' ? playMusicBtn : playMangalBtn;
-    btn?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    const label = track === 'malshree' ? 'Malshree Dhun'
+                : track === 'mangal'   ? 'Mangal Dhun'
+                : 'Jingle Bells';
 
-    playDhun(track).then(() => {
-      if (audioCtx && audioCtx.state === 'suspended') {
-        showToast(`🎵 Tap anywhere to start ${track === 'malshree' ? 'Malshree' : 'Mangal'} Dhun`);
-        const unlock = () => {
-          stopDhun();
-          playDhun(track);
-        };
-        window.addEventListener('pointerdown', unlock, { once: true });
-        window.addEventListener('keydown', unlock, { once: true });
+    // Show festive visuals immediately even if the browser blocks audio autoplay
+    if (track === 'jingle') startChristmasVibes();
+    else startKites();
+
+    const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+    if (!AudioContextClass) return;
+    if (!audioCtx) audioCtx = new AudioContextClass();
+
+    if (audioCtx.state === 'running') {
+      playDhun(track);
+      return;
+    }
+
+    let started = false;
+    const startNow = (e) => {
+      if (started) return;
+      started = true;
+      window.removeEventListener('pointerdown', startNow);
+      window.removeEventListener('keydown', startNow);
+      themeToast?.classList.remove('show');
+      if (e?.target?.closest?.('#playJingleBtn, #playMusicBtn, #playMangalBtn')) return;
+      playDhun(track);
+    };
+
+    audioCtx.resume().then(() => {
+      if (audioCtx.state === 'running') startNow();
+    }).catch(() => {});
+
+    setTimeout(() => {
+      if (!started) {
+        showToast(`🎵 Tap anywhere to play ${label}`, 0);
+        window.addEventListener('pointerdown', startNow, { once: true });
+        window.addEventListener('keydown', startNow, { once: true });
       }
-    });
+    }, 150);
   }
 
   window.addEventListener('hashchange', handleMusicHash);
@@ -701,6 +1098,7 @@ document.addEventListener('DOMContentLoaded', () => {
     { icon: 'fa-file-pdf', label: 'Open Resume (PDF)', tag: 'Resume', action: () => window.open('resume/Sangharsha_Dhital_Resume.pdf', '_blank', 'noreferrer') },
     { icon: 'fa-music', label: 'Play / Stop Malshree Dhun', tag: 'Audio', action: () => playDhun('malshree') },
     { icon: 'fa-music', label: 'Play / Stop Mangal Dhun', tag: 'Audio', action: () => playDhun('mangal') },
+    { icon: 'fa-snowflake', label: 'Play / Stop Jingle Bells', tag: 'Audio', action: () => playDhun('jingle') },
     { icon: 'fa-copy', label: 'Copy Email (sdhital4@mail.ccsf.edu)', tag: 'Contact', action: copyEmailToClipboard },
     { icon: 'fa-user', label: 'Jump to About Me', tag: 'Section', action: () => location.hash = '#about' },
     { icon: 'fa-laptop-code', label: 'Jump to Featured Projects', tag: 'Section', action: () => location.hash = '#services' },
