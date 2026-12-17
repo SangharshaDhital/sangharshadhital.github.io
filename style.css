@@ -1093,7 +1093,7 @@ section .title::after {
   100% {
     opacity: 1;
     transform: scale(1);
-    box-shadow: 0 0 0 0 rgba(34, 197, 94, 0);
+    box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.75);
   }
 }
 
@@ -1416,6 +1416,111 @@ section .title::after {
 }
 .hobby-info h3 { font-size: 1.15rem; font-weight: 700; color: var(--text-primary); margin-bottom: 8px; }
 .hobby-info p { font-size: 0.88rem; color: var(--text-secondary); line-height: 1.6; }
+
+/* Poetry Card inside Creative Pursuits */
+.hobby-card-link {
+  display: flex;
+  flex-direction: column;
+}
+
+.hobby-poetry-cover {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  background: radial-gradient(
+    circle at 30% 25%,
+    rgba(var(--accent-rgb), 0.24),
+    var(--bg-secondary) 75%
+  );
+  color: var(--accent-color);
+  border-bottom: 1px solid var(--border-color);
+}
+
+.hobby-poetry-cover i {
+  font-size: 2.6rem;
+  transition: transform 0.35s ease;
+}
+
+.hobby-poetry-cover span {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  color: var(--text-secondary);
+}
+
+.hobby-card-link:hover .hobby-poetry-cover i {
+  transform: scale(1.12) rotate(-8deg);
+}
+
+/* Keep Poems Page Top Bar Pinned While Scrolling */
+body.poems-page {
+  padding-top: 72px;
+}
+
+.poems-nav {
+  position: fixed !important;
+  top: 0;
+  left: 0;
+  width: 100%;
+  z-index: 1000;
+  box-shadow: var(--shadow-sm);
+}
+
+/* Poem Featured Photo (Full Uncropped Picture Fitted Inside Left Page) */
+.book-page,
+.page-inner {
+  min-height: 0;
+}
+
+.poem-featured-photo {
+  position: relative;
+  flex: 1 1 0;
+  min-height: 0;
+  width: 100%;
+  margin: 4px 0 12px;
+}
+
+.poem-featured-photo img {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  max-width: 100%;
+  max-height: 100%;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+  display: block;
+  border-radius: 14px;
+  border: 1px solid var(--border-color);
+  box-shadow: var(--shadow-sm);
+  transition: transform 0.35s ease;
+}
+
+.poem-featured-photo:hover img {
+  transform: scale(1.02);
+}
+
+.poem-featured-photo.is-hidden {
+  display: none;
+}
+
+@media (max-width: 820px) {
+  .poem-featured-photo {
+    flex: none;
+    height: auto;
+  }
+
+  .poem-featured-photo img {
+    position: static;
+    width: 100%;
+    height: auto;
+    max-height: 360px;
+    object-fit: contain;
+  }
+}
 
 /* Contact */
 .contact { background-color: var(--bg-secondary); transition: background-color 0.45s ease; }
