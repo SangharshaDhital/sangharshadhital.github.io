@@ -131,21 +131,23 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   });
 
-  // 5. 10 Eye-Soothing Bulb Themes (Crimson Light Default)
+  // 5. 6 Curated Bulb Themes (Retro Teal & Gold Default)
   const THEMES = [
-    { id: 'light-crimson', label: 'Crimson Light (Default)', isLight: true,  particles: ['#e11d48', '#f43f5e', '#fb7185'] },
-    { id: 'dark-crimson',  label: 'Crimson Dark',            isLight: false, particles: ['#e11d48', '#fb7185', '#fda4af', '#ffffff'] },
-    { id: 'dark-nord',     label: 'Nordic Mist',             isLight: false, particles: ['#60a5fa', '#7dd3fc', '#93c5fd', '#e0f2fe'] },
-    { id: 'dark-sage',     label: 'Sage Forest',             isLight: false, particles: ['#34d399', '#6ee7b7', '#a7f3d0', '#ecfdf5'] },
-    { id: 'dark-lavender', label: 'Lavender Dusk',           isLight: false, particles: ['#a78bfa', '#c4b5fd', '#ddd6fe', '#f5f3ff'] },
-    { id: 'dark-filament', label: 'Warm Filament',           isLight: false, particles: ['#f59e0b', '#fbbf24', '#fde68a', '#fffbeb'] },
-    { id: 'dark-teal',     label: 'Teal Lagoon',             isLight: false, particles: ['#2dd4bf', '#5eead4', '#99f6e4', '#f0fdfa'] },
-    { id: 'light-warm',    label: 'Warm Paper',              isLight: true,  particles: ['#d97706', '#f59e0b', '#fbbf24'] },
-    { id: 'light-mint',    label: 'Mint Breeze',             isLight: true,  particles: ['#059669', '#10b981', '#34d399'] },
-    { id: 'light-sky',     label: 'Soft Sky',                isLight: true,  particles: ['#0284c7', '#0ea5e9', '#38bdf8'] }
+    { id: 'contrast-miami',  label: 'Retro Teal & Gold (Default)', isLight: false, particles: ['#ffd43b', '#ff4d94', '#8b5cf6', '#ffffff'] },
+    { id: 'light-crimson',   label: 'Crimson Light',               isLight: true,  particles: ['#e11d48', '#f43f5e', '#fb7185'] },
+    { id: 'dark-crimson',    label: 'Crimson Dark',                isLight: false, particles: ['#e11d48', '#fb7185', '#fda4af', '#ffffff'] },
+    { id: 'dark-nord',       label: 'Nordic Mist',                 isLight: false, particles: ['#60a5fa', '#7dd3fc', '#93c5fd', '#e0f2fe'] },
+    { id: 'dark-sage',       label: 'Sage Forest',                 isLight: false, particles: ['#34d399', '#6ee7b7', '#a7f3d0', '#ecfdf5'] },
+    { id: 'dark-lavender',   label: 'Lavender Dusk',               isLight: false, particles: ['#a78bfa', '#c4b5fd', '#ddd6fe', '#f5f3ff'] },
+    { id: 'dark-filament',   label: 'Warm Filament',               isLight: false, particles: ['#f59e0b', '#fbbf24', '#fde68a', '#fffbeb'] },
+    { id: 'dark-teal',       label: 'Teal Lagoon',                 isLight: false, particles: ['#2dd4bf', '#5eead4', '#99f6e4', '#f0fdfa'] },
+    { id: 'light-warm',      label: 'Warm Paper',                  isLight: true,  particles: ['#d97706', '#f59e0b', '#fbbf24'] },
+    { id: 'light-mint',      label: 'Mint Breeze',                 isLight: true,  particles: ['#059669', '#10b981', '#34d399'] },
+    { id: 'light-sky',       label: 'Soft Sky',                    isLight: true,  particles: ['#0284c7', '#0ea5e9', '#38bdf8'] },
+    { id: 'contrast-cobalt', label: 'Cobalt & Marigold',           isLight: false, particles: ['#fbbf24', '#fde047', '#38bdf8', '#ffffff'] }
   ];
 
-  const THEME_STORAGE_KEY = 'sangharsha_bulb_theme_v2';
+  const THEME_STORAGE_KEY = 'sangharsha_bulb_theme_v3';
   const themeToggleBtn = document.getElementById('themeToggleBtn');
   const ambientLight = document.getElementById('ambientBulbLight');
   const themeToast = document.getElementById('themeToast');

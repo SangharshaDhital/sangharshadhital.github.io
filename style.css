@@ -1,6 +1,7 @@
+
 /* ==========================================================================
    Sangharsha Dhital - Modern Portfolio Stylesheet
-   10 Eye-Soothing Bulb Themes, White-Wash Hero Banner, Theme-Synced SVG
+   12 Bulb Themes (10 Eye-Soothing + 2 High-Contrast Studio Moods), Hero Banner, Theme-Synced SVG
    ========================================================================== */
 
 /* Flying Dashain Kites (Random across full screen while Dhun plays) */
@@ -602,6 +603,58 @@ body[data-theme="light-sky"] {
   --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.04);
   --shadow-md: 0 4px 16px rgba(0, 0, 0, 0.07);
   --shadow-lg: 0 12px 30px rgba(0, 0, 0, 0.1);
+}
+
+/* 11. Retro Teal & Gold (High-Contrast Studio Mood) */
+body[data-theme="contrast-miami"] {
+  --bg-primary: #149e93;
+  --bg-secondary: #0e7c74;
+  --bg-card: rgba(14, 24, 32, 0.36);
+  --border-color: rgba(255, 212, 59, 0.34);
+  --border-light: rgba(255, 77, 148, 0.55);
+  --text-primary: #ffffff;
+  --text-secondary: rgba(255, 255, 255, 0.90);
+  --text-muted: rgba(255, 255, 255, 0.74);
+  --accent-color: #ffd43b;
+  --accent-hover: #ff4d94;
+  --accent-rgb: 255, 212, 59;
+  --hero-rgb: 20, 158, 147;
+  --cta-bg: #111318;
+  --cta-text: #ffd43b;
+  --accent-gradient: linear-gradient(135deg, #ffd43b 0%, #ff4d94 55%, #8b5cf6 100%);
+  --bulb-color: #ffd43b;
+  --bulb-glow: rgba(255, 77, 148, 0.36);
+  --cursor-svg: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='22' viewBox='0 0 24 24'%3E%3Cpath d='M3 2L20 10L12.5 12.5L10 20L3 2Z' fill='%23ffd43b' stroke='%23111318' stroke-width='2' stroke-linejoin='round'/%3E%3C/svg%3E") 3 2, auto;
+  --nav-bg: rgba(12, 114, 106, 0.92);
+  --shadow-sm: 0 3px 0 rgba(17, 19, 24, 0.28);
+  --shadow-md: 0 10px 26px rgba(10, 48, 46, 0.34);
+  --shadow-lg: 0 18px 42px rgba(10, 48, 46, 0.44);
+}
+
+/* 12. Cobalt & Marigold (High-Contrast Studio Mood) */
+body[data-theme="contrast-cobalt"] {
+  --bg-primary: #2544f0;
+  --bg-secondary: #1e38cc;
+  --bg-card: rgba(12, 20, 68, 0.34);
+  --border-color: rgba(255, 255, 255, 0.22);
+  --border-light: rgba(255, 255, 255, 0.38);
+  --text-primary: #ffffff;
+  --text-secondary: rgba(255, 255, 255, 0.88);
+  --text-muted: rgba(255, 255, 255, 0.70);
+  --accent-color: #fbbf24;
+  --accent-hover: #f59e0b;
+  --accent-rgb: 251, 191, 36;
+  --hero-rgb: 37, 68, 240;
+  --cta-bg: #10121a;
+  --cta-text: #ffffff;
+  --accent-gradient: linear-gradient(135deg, #fbbf24 0%, #fde047 100%);
+  --bulb-color: #fde047;
+  --bulb-glow: rgba(251, 191, 36, 0.34);
+  --cursor-svg: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='22' viewBox='0 0 24 24'%3E%3Cpath d='M3 2L20 10L12.5 12.5L10 20L3 2Z' fill='%23fbbf24' stroke='%2310121a' stroke-width='2' stroke-linejoin='round'/%3E%3C/svg%3E") 3 2, auto;
+  --nav-bg: rgba(26, 48, 184, 0.90);
+  --shadow-sm: 0 2px 8px rgba(10, 18, 64, 0.25);
+  --shadow-md: 0 10px 28px rgba(10, 18, 64, 0.32);
+  --shadow-lg: 0 18px 42px rgba(10, 18, 64, 0.42);
 }
 
 *, *::before, *::after {
@@ -1829,4 +1882,266 @@ footer {
 
   .contact-form .fields { grid-template-columns: 1fr; }
   .button-area { flex-direction: column; }
+}
+
+/* ===== High-Contrast Studio Moods (Retro Teal & Gold + Cobalt & Marigold) ===== */
+body[data-theme^="contrast-"] .home {
+  background-image:
+    linear-gradient(
+      95deg,
+      rgba(var(--hero-rgb), 0.96) 0%,
+      rgba(var(--hero-rgb), 0.85) 52%,
+      rgba(var(--hero-rgb), 0.36) 100%
+    ),
+    url("images/banner.jpg");
+}
+
+body[data-theme^="contrast-"] .navbar:not(.sticky) .logo a,
+body[data-theme^="contrast-"] .navbar:not(.sticky) .menu li a:hover,
+body[data-theme^="contrast-"] .navbar:not(.sticky) .menu li a.active,
+body[data-theme^="contrast-"] .navbar:not(.sticky) .mobile-menu-btn {
+  color: #ffffff;
+}
+
+body[data-theme^="contrast-"] .navbar:not(.sticky) .menu li a {
+  color: rgba(255, 255, 255, 0.84);
+}
+
+body[data-theme^="contrast-"] .kicker-skyline-bg .skyline-base {
+  fill: #ffffff;
+}
+
+body[data-theme^="contrast-"] .home .kicker .badge {
+  background: rgba(16, 18, 26, 0.46);
+  color: var(--accent-color);
+  border-color: rgba(255, 255, 255, 0.28);
+}
+
+body[data-theme^="contrast-"] .status-pill {
+  background: rgba(16, 18, 26, 0.56);
+  color: #ffffff;
+  border-color: rgba(255, 255, 255, 0.28);
+  backdrop-filter: blur(8px);
+}
+
+body[data-theme^="contrast-"] .home .text-1,
+body[data-theme^="contrast-"] .home .home-bio {
+  color: rgba(255, 255, 255, 0.90);
+}
+
+body[data-theme^="contrast-"] .home .text-2,
+body[data-theme^="contrast-"] .home .text-3 {
+  color: #ffffff;
+}
+
+body[data-theme^="contrast-"] .home .text-3 span.typing {
+  color: var(--accent-color);
+  border-right-color: var(--accent-color);
+  text-shadow: 0 2px 14px rgba(0, 0, 0, 0.18);
+}
+
+body[data-theme^="contrast-"] .btn-primary,
+body[data-theme^="contrast-"] .hire-btn {
+  background-color: var(--cta-bg, #10121a);
+  color: var(--cta-text, #ffffff);
+  border-color: var(--cta-bg, #10121a);
+  border-radius: 999px;
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.26);
+}
+
+body[data-theme^="contrast-"] .btn-primary:hover,
+body[data-theme^="contrast-"] .hire-btn:hover {
+  background-color: #000000;
+  border-color: var(--accent-color);
+  color: var(--accent-color);
+}
+
+body[data-theme^="contrast-"] .home .btn-outline,
+body[data-theme^="contrast-"] .home .btn-audio {
+  background-color: rgba(255, 255, 255, 0.14);
+  color: #ffffff;
+  border-color: rgba(255, 255, 255, 0.40);
+  border-radius: 999px;
+  backdrop-filter: blur(8px);
+}
+
+body[data-theme^="contrast-"] .home .btn-outline:hover,
+body[data-theme^="contrast-"] .home .btn-audio:hover,
+body[data-theme^="contrast-"] .home .btn-audio.playing {
+  background-color: rgba(16, 18, 26, 0.76);
+  color: var(--accent-color);
+  border-color: var(--accent-color);
+}
+
+body[data-theme^="contrast-"] .home .social-strip {
+  border-top-color: rgba(255, 255, 255, 0.24);
+}
+
+body[data-theme^="contrast-"] .social-strip .social-label {
+  color: rgba(255, 255, 255, 0.84);
+}
+
+body[data-theme^="contrast-"] .social-strip a {
+  background: rgba(16, 18, 26, 0.40);
+  border-color: rgba(255, 255, 255, 0.28);
+  color: #ffffff;
+}
+
+body[data-theme^="contrast-"] .social-strip a:hover {
+  background: var(--cta-bg, #10121a);
+  color: var(--accent-color);
+  border-color: var(--accent-color);
+}
+
+body[data-theme^="contrast-"] .services .card,
+body[data-theme^="contrast-"] .skill-item,
+body[data-theme^="contrast-"] .hobby-card,
+body[data-theme^="contrast-"] .highlight-item,
+body[data-theme^="contrast-"] .github-feed,
+body[data-theme^="contrast-"] .cmd-dialog {
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+body[data-theme^="contrast-"] .skill-tab.active {
+  background: var(--cta-bg, #10121a);
+  border-color: var(--accent-color);
+  color: var(--accent-color);
+}
+
+body[data-theme^="contrast-"] .contact-form input::placeholder,
+body[data-theme^="contrast-"] .contact-form textarea::placeholder {
+  color: rgba(255, 255, 255, 0.68);
+}
+
+/* Signature Two-Tone + Pop-Art Polish */
+
+/* Retro Teal & Gold */
+body[data-theme="contrast-miami"] .home {
+  background-image:
+    linear-gradient(
+      105deg,
+      rgba(20, 158, 147, 0.96) 0%,
+      rgba(16, 132, 124, 0.86) 54%,
+      rgba(139, 92, 246, 0.28) 100%
+    ),
+    url("images/banner.jpg");
+}
+
+body[data-theme="contrast-miami"] .home .kicker .badge {
+  background: rgba(139, 92, 246, 0.85);
+  color: #ffffff;
+  border-color: #ffd43b;
+  box-shadow: 0 3px 0 rgba(17, 19, 24, 0.32);
+}
+
+body[data-theme="contrast-miami"] .home .text-3 span.typing {
+  color: #ffd43b;
+  text-shadow: 2px 2px 0 rgba(255, 77, 148, 0.65), 3px 3px 0 rgba(17, 19, 24, 0.35);
+}
+
+body[data-theme="contrast-miami"] .btn-primary,
+body[data-theme="contrast-miami"] .hire-btn {
+  background-color: #111318;
+  color: #ffd43b;
+  border: 2px solid #ffd43b;
+  box-shadow: 0 4px 0 rgba(255, 77, 148, 0.78);
+}
+
+body[data-theme="contrast-miami"] .btn-primary:hover,
+body[data-theme="contrast-miami"] .hire-btn:hover {
+  background-color: #ff4d94;
+  border-color: #ffffff;
+  color: #ffffff;
+  box-shadow: 0 6px 18px rgba(255, 77, 148, 0.45);
+}
+
+body[data-theme="contrast-miami"] .project-type,
+body[data-theme="contrast-miami"] .skill-tier {
+  background: rgba(255, 77, 148, 0.24);
+  color: #ffd43b;
+  border-color: rgba(255, 212, 59, 0.55);
+}
+
+/* Cobalt & Marigold */
+body[data-theme="contrast-cobalt"] .home {
+  background-image:
+    linear-gradient(
+      105deg,
+      rgba(29, 56, 216, 0.96) 0%,
+      rgba(37, 68, 240, 0.86) 54%,
+      rgba(124, 58, 237, 0.34) 100%
+    ),
+    url("images/banner.jpg");
+}
+
+body[data-theme="contrast-cobalt"] .home .kicker .badge {
+  background: rgba(14, 165, 233, 0.86);
+  color: #ffffff;
+  border-color: #fbbf24;
+  box-shadow: 0 3px 0 rgba(15, 18, 36, 0.36);
+}
+
+body[data-theme="contrast-cobalt"] .home .text-3 span.typing {
+  color: #fbbf24;
+  border-right-color: #fbbf24;
+  text-shadow: 2px 2px 0 rgba(14, 165, 233, 0.72), 3px 3px 0 rgba(15, 18, 36, 0.42);
+}
+
+body[data-theme="contrast-cobalt"] .btn-primary,
+body[data-theme="contrast-cobalt"] .hire-btn {
+  background-color: #0f1224;
+  color: #fbbf24;
+  border: 2px solid #fbbf24;
+  box-shadow: 0 4px 0 rgba(56, 189, 248, 0.82);
+}
+
+body[data-theme="contrast-cobalt"] .btn-primary:hover,
+body[data-theme="contrast-cobalt"] .hire-btn:hover {
+  background-color: #fbbf24;
+  border-color: #ffffff;
+  color: #0f1224;
+  box-shadow: 0 6px 18px rgba(251, 191, 36, 0.45);
+}
+
+body[data-theme="contrast-cobalt"] .project-type,
+body[data-theme="contrast-cobalt"] .skill-tier {
+  background: rgba(14, 165, 233, 0.24);
+  color: #fbbf24;
+  border-color: rgba(251, 191, 36, 0.55);
+}
+
+@media (max-width: 768px) {
+  body[data-theme^="contrast-"] .home {
+    background-image:
+      linear-gradient(
+        180deg,
+        rgba(var(--hero-rgb), 0.96) 0%,
+        rgba(var(--hero-rgb), 0.90) 70%,
+        rgba(var(--hero-rgb), 0.76) 100%
+      ),
+      url("images/banner.jpg");
+  }
+
+  body[data-theme="contrast-miami"] .home {
+    background-image:
+      linear-gradient(
+        180deg,
+        rgba(20, 158, 147, 0.96) 0%,
+        rgba(16, 132, 124, 0.90) 70%,
+        rgba(139, 92, 246, 0.55) 100%
+      ),
+      url("images/banner.jpg");
+  }
+
+  body[data-theme="contrast-cobalt"] .home {
+    background-image:
+      linear-gradient(
+        180deg,
+        rgba(29, 56, 216, 0.96) 0%,
+        rgba(37, 68, 240, 0.90) 70%,
+        rgba(124, 58, 237, 0.55) 100%
+      ),
+      url("images/banner.jpg");
+  }
 }
