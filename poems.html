@@ -658,8 +658,9 @@
     body.book-fullscreen #bookSection {
       position: fixed;
       inset: 0;
+      height: 100dvh;
       z-index: 1050;
-      padding: 18px 22px 16px;
+      padding: 18px 22px calc(16px + env(safe-area-inset-bottom, 0px));
       gap: 12px;
       justify-content: space-between;
       background: radial-gradient(
@@ -1851,15 +1852,32 @@
       }
 
       body.book-fullscreen #bookSection {
-        padding: 8px 10px 12px;
+        padding: calc(10px + env(safe-area-inset-top, 0px)) 10px calc(12px + env(safe-area-inset-bottom, 0px));
       }
 
       body.book-fullscreen .book-shell {
         overflow-y: auto;
+        -webkit-overflow-scrolling: touch;
+      }
+
+      body.book-fullscreen .book-expand-badge {
+        top: calc(10px + env(safe-area-inset-top, 0px));
+        right: 12px;
+        padding: 6px 12px;
+        font-size: 0.74rem;
       }
 
       .book-spread {
         grid-template-columns: 1fr;
+        overflow: hidden;
+      }
+
+      .book-spread.mobile-turn-next {
+        animation: mobileSlideNext 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+      }
+
+      .book-spread.mobile-turn-prev {
+        animation: mobileSlidePrev 0.34s cubic-bezier(0.22, 1, 0.36, 1);
       }
 
       .book-spine,
@@ -1871,6 +1889,26 @@
       .book-page-left {
         border-right: none;
         border-bottom: 1px solid var(--border-color);
+        border-radius: 12px 12px 0 0;
+      }
+
+      .book-page-right {
+        border-radius: 0 0 12px 12px;
+      }
+
+      /* Keep left-page chapbook ornament compact on stacked mobile screens */
+      .poem-chapbook-ornament {
+        flex: none;
+        padding: 4px 0 2px;
+        align-items: flex-start;
+        text-align: left;
+        gap: 0;
+      }
+
+      .chapbook-divider,
+      .chapbook-epigraph,
+      .chapbook-sign {
+        display: none;
       }
 
       .page-inner {
@@ -1907,6 +1945,38 @@
         right: 12px;
         max-width: none;
         bottom: 68px;
+      }
+    }
+
+    @keyframes mobileSlideNext {
+      from { opacity: 0.25; transform: translateX(34px); }
+      to   { opacity: 1; transform: translateX(0); }
+    }
+
+    @keyframes mobileSlidePrev {
+      from { opacity: 0.25; transform: translateX(-34px); }
+      to   { opacity: 1; transform: translateX(0); }
+    }
+
+    @media (hover: none) {
+      body.book-fullscreen .book-controls {
+        opacity: 1;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .book-controls {
+        gap: 6px;
+      }
+
+      .book-nav-btn {
+        padding: 7px 11px;
+        font-size: 0.78rem;
+      }
+
+      .book-spread-indicator {
+        font-size: 0.74rem;
+        padding: 0 2px;
       }
     }
 
@@ -3974,6 +4044,19 @@
         const prefersReduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
         if (prefersReduced) {
           isFlipping = false;
+          return;
+        }
+
+        // Single-column mobile layout: use a crisp horizontal slide turn instead of 2-column diagonal fold
+        if (window.innerWidth <= 820) {
+          const animClass = dir > 0 ? 'mobile-turn-next' : 'mobile-turn-prev';
+          els.bookSpread.classList.remove('mobile-turn-next', 'mobile-turn-prev');
+          void els.bookSpread.offsetWidth;
+          els.bookSpread.classList.add(animClass);
+          setTimeout(() => {
+            els.bookSpread.classList.remove(animClass);
+            isFlipping = false;
+          }, 350);
           return;
         }
 
